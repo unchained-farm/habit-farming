@@ -850,33 +850,64 @@ function modTask(id,act){
 function pickItems(s,seed){const r=STAR_REWARDS[s]||STAR_REWARDS[1];const res=[];const p=[...r.items];for(let i=0;i<r.count;i++){res.push(p[((seed||1)*7+i*13)%p.length]);}return res;}
 
 function doGacha(type){
+  let gResult=null;
   if(type==='chest'){
     if((D.res.key||0)<1){toast('🗝️ 宝箱の鍵が足りない！');return;} D.res.key--;
     const r=Math.random();
-    if(r<0.05 && !D.creatures['mimic']){ getGachaCreature('mimic'); }
+    if(r<0.05&&!D.creatures['mimic']){ gResult=_gachaCreature('mimic'); }
     else if(r<0.25){
       const pool=CREATURES.filter(c=>!c.hidden&&c.tier<=2&&!D.creatures[c.id]);
-      if(pool.length>0) { getGachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
-      else { giveItems(['gem','cake','wine'], 2); toast('🎁 宝箱からレア素材が出た！'); }
-    }else{ giveItems(['gold','gem','steak','apple','cheese'], 3); toast('🎁 宝箱からお宝が出た！'); }
+      if(pool.length>0){ gResult=_gachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
+      else{ gResult=_gachaItems(['gem','cake','wine'],2); }
+    }else{ gResult=_gachaItems(['gold','gem','steak','apple','cheese'],3); }
   }else if(type==='summon'){
     if((D.res.grimoire||0)<1){toast('📜 魔導書が足りない！');return;} D.res.grimoire--;
     const r=Math.random();
     if(r<0.05){
-      const ultra = ['bahamut','leviathan','giant'].filter(id=>!D.creatures[id]);
-      if(ultra.length>0) getGachaCreature(ultra[Math.floor(Math.random()*ultra.length)]);
-      else { giveItems(['gem','gold','wine'], 5); toast('🪄 召喚陣からレア素材が出た！'); }
+      const ultra=['bahamut','leviathan','giant'].filter(id=>!D.creatures[id]);
+      if(ultra.length>0){ gResult=_gachaCreature(ultra[Math.floor(Math.random()*ultra.length)]); }
+      else{ gResult=_gachaItems(['gem','gold','wine'],5); }
     }else if(r<0.80){
       const pool=CREATURES.filter(c=>!c.hidden&&c.tier>=3&&!D.creatures[c.id]);
-      if(pool.length>0) { getGachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
-      else if(!D.creatures['elf']){ getGachaCreature('elf'); }
-      else { giveItems(['gem','gold','steak'], 5); toast('🪄 召喚陣からレア素材が出た！'); }
-    }else{ giveItems(['wine','steak','cake'], 2); toast('🪄 召喚陣からお供え物が出た！'); }
+      if(pool.length>0){ gResult=_gachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
+      else if(!D.creatures['elf']){ gResult=_gachaCreature('elf'); }
+      else{ gResult=_gachaItems(['gem','gold','steak'],5); }
+    }else{ gResult=_gachaItems(['wine','steak','cake'],2); }
   }
   save();render();
+  if(gResult) showGachaResult(gResult,type);
+}
+function _gachaCreature(id){
+  const c=CREATURES.find(x=>x.id===id);
+  D.creatures[id]={lv:1,aff:0};D.cStages[id]=STAGES[curStage].id;placeCreatures();
+  return {type:'creature',creature:c};
+}
+function _gachaItems(arr,count){
+  const gained=[];
+  arr.forEach(i=>{
+    if(i==='gold'){D.res.gold=(D.res.gold||0)+5*count;gained.push({emoji:'💰',name:'ゴールド',count:5*count});}
+    else{D.res[i]=(D.res[i]||0)+count;gained.push({emoji:ITEMS[i]?.e||'📦',name:ITEMS[i]?.n||i,count});}
+  });
+  return {type:'items',items:gained};
+}
+function showGachaResult(result,source){
+  const m=document.getElementById('mod');
+  const srcLabel={chest:'🗝️ 宝箱',summon:'📜 召喚陣'}[source]||'ガチャ';
+  if(result.type==='creature'){
+    const c=result.creature;
+    m.innerHTML=`<div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:8px">${srcLabel}</div><div><canvas id="cvUnlock" width="144" height="144" style="image-rendering:pixelated;display:block;margin:0 auto;border-radius:12px;background:rgba(0,0,0,0.04);padding:8px"></canvas></div><h2 style="color:var(--grn);margin-top:10px">${c.name}が仲間になった！</h2><p>${c.desc}</p><button class="modal-close" onclick="closeMod()">やったぜ！</button>`;
+    document.getElementById('modOv').classList.add('show');
+    const cv=document.getElementById('cvUnlock');if(cv)drawPx(cv,c,144,1);
+    sparkle();sparkle();
+  }else{
+    const rows=result.items.map(it=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card2);border:1px solid var(--bdr);border-radius:10px;margin-bottom:8px"><div style="font-size:32px;line-height:1">${it.emoji}</div><div style="text-align:left"><div style="font-size:15px;font-weight:900;color:var(--txt)">${it.name}</div><div style="font-size:13px;font-weight:900;color:var(--gold)">× ${it.count} 個ゲット！</div></div></div>`).join('');
+    m.innerHTML=`<div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px">${srcLabel}</div><div style="font-size:36px;margin-bottom:4px">🎁</div><h2 style="color:var(--grn);margin-bottom:14px">お宝ゲット！</h2><div style="text-align:left;max-height:300px;overflow-y:auto">${rows}</div><button class="modal-close" onclick="closeMod()" style="margin-top:14px">ありがとう！</button>`;
+    document.getElementById('modOv').classList.add('show');
+    sparkle();
+  }
 }
 function getGachaCreature(id){const c=CREATURES.find(x=>x.id===id);D.creatures[id]={lv:1,aff:0};D.cStages[id]=STAGES[curStage].id;showUnlock(c);placeCreatures();}
-function giveItems(arr, count){arr.forEach(i=>{if(i==='gold'){D.res.gold=(D.res.gold||0)+5*count;}else{D.res[i]=(D.res[i]||0)+count;}});}
+function giveItems(arr,count){arr.forEach(i=>{if(i==='gold'){D.res.gold=(D.res.gold||0)+5*count;}else{D.res[i]=(D.res[i]||0)+count;}});}
 function buyC(id){const c=CREATURES.find(x=>x.id===id);if(!c||D.creatures[id])return;for(const r in c.cost)if((D.res[r]||0)<c.cost[r]){toast('素材が足りない！');return;}for(const r in c.cost)D.res[r]-=c.cost[r];D.creatures[id]={lv:1,aff:0};D.cStages[id]=STAGES[curStage].id;save();showUnlock(c);placeCreatures();render();}
 function feedC(id,food){const c=CREATURES.find(x=>x.id===id);if(!c)return;const cd=D.creatures[id];if(!cd)return;if((D.res[food]||0)<1){toast('足りない！');return;}D.res[food]--;localStorage.setItem('uf-last-feed',tod());const gain=(c.affPer||5)*(food===c.fav?2:1);cd.aff+=gain;const needed=cd.lv*20;if(cd.aff>=needed&&cd.lv<c.maxLv){cd.lv++;cd.aff=0;toast(`${c.name}がLv${cd.lv}に！🎉`);sparkle();}else toast(`${c.name}に${ITEMS[food]?.e||food}をあげた`);save();render();if(document.getElementById('modOv').classList.contains('show')&&document.getElementById('mod').dataset.cid===id)showCreaturePopup(id);}
 
