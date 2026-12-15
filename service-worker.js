@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uf-cache-2026040403';
+const CACHE_NAME = 'uf-cache-2026121101';
 const ASSETS = [
   './',
   './index.html',
@@ -18,11 +18,11 @@ const ASSETS = [
   './cloud_03.png',
   './rain_overlay.png',
   './snow_overlay.png',
-  './bgm1.mp3',
-  './bgm2.mp3',
-  './bgm3.mp3',
-  './bgm4.mp3',
-  './bgm5.mp3'
+  './snd/trk-c63582149fcc.dat',
+  './snd/trk-6591e9b47395.dat',
+  './snd/trk-0d14a6540085.dat',
+  './snd/trk-cd9746ad5786.dat',
+  './snd/trk-79be252c2a6d.dat'
 ];
 
 // インストール時にアセットをキャッシュ

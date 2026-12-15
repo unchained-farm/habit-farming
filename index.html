@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Dragon Habit</title>
+<title>Habit × N</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a1a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="UNCHAINED FARM">
+<meta name="apple-mobile-web-app-title" content="Habit × N">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
@@ -308,7 +308,7 @@ summary.label-title::before { content: '🏷️'; margin-right: 8px; font-size: 
   <div class="main-scroll-area" id="mainScroll">
     <div class="top-static">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h1 style="font-size:16px; font-weight:900; color:var(--grn); text-shadow:0 1px 0 rgba(255,255,255,0.6); margin:0;">🌾 DRAGON FARM</h1>
+        <h1 style="font-size:16px; font-weight:900; color:var(--grn); text-shadow:0 1px 0 rgba(255,255,255,0.6); margin:0;">🌾 Habit × N</h1>
         <div class="stage-nav-wrap no-select" style="margin:0;">
           <button onclick="chgStage(-1)">◀</button>
           <span id="stgName">草原</span>
@@ -339,23 +339,25 @@ summary.label-title::before { content: '🏷️'; margin-right: 8px; font-size: 
           <div class="st-info" style="margin-top:4px"><span id="sStrk"></span></div>
         </div>
         <div class="offering">
-          <div class="of-card"><div class="of-val" id="oD">¥0</div><div class="of-lbl">今日の奉納金</div></div>
-          <div class="of-card"><div class="of-val" id="oM">¥0</div><div class="of-lbl">今月の奉納</div></div>
-          <div class="of-card"><div class="of-val" id="oA">¥0</div><div class="of-lbl">累計奉納金</div></div>
+          <div class="of-card"><div class="of-val" id="oD">¥0</div><div class="of-lbl" id="ofLblD">今日の奉納金</div></div>
+          <div class="of-card"><div class="of-val" id="oM">¥0</div><div class="of-lbl" id="ofLblM">今月の奉納</div></div>
+          <div class="of-card"><div class="of-val" id="oA">¥0</div><div class="of-lbl" id="ofLblA">累計奉納金</div></div>
         </div>
         <div id="pStats"></div>
-        <h3 style="font-size:14px;color:var(--dim);margin:24px 0 10px;font-weight:900;border-bottom:1px solid var(--bdr);padding-bottom:6px;">📜 最近のログ</h3>
+        <h3 id="logTitle" style="font-size:14px;color:var(--dim);margin:24px 0 10px;font-weight:900;border-bottom:1px solid var(--bdr);padding-bottom:6px;">📜 最近のログ</h3>
         <div id="pLog"></div>
         
         <div class="footer no-select">
-          <button onclick="resetDay()">🔄 今日リセット</button>
+          <button id="resetDayBtn" onclick="resetDay()">🔄 今日リセット</button>
           <div class="bk-row">
-            <button class="bk-btn" onclick="expD()">📤 バックアップ</button>
-            <button class="bk-btn" onclick="document.getElementById('impF').click()">📥 ファイル復元</button>
-            <button class="bk-btn" onclick="showPasteImport()">📋 テキスト復元</button>
+            <button class="bk-btn" id="bkExpBtn" onclick="expD()">📤 バックアップ</button>
+            <button class="bk-btn" id="bkImpBtn" onclick="document.getElementById('impF').click()">📥 ファイル復元</button>
+            <button class="bk-btn" id="bkPasteBtn" onclick="showPasteImport()">📋 テキスト復元</button>
+            <button class="bk-btn" id="langBtn" onclick="setLang(LANG==='en'?'ja':'en')">🌐 English</button>
+            <button class="bk-btn" id="licBtn" onclick="showLicenseGate()">🔑 ライセンス</button>
             <input type="file" id="impF" accept=".json" style="display:none" onchange="impD(event)">
           </div>
-          <button onclick="if(confirm('全データ削除？'))resetAll()" style="color:var(--red);margin-top:12px;font-size:13px;font-weight:900">⚠️ 全リセット</button>
+          <button id="resetAllBtn" onclick="if(confirm(t('resetAllConfirm')))resetAll()" style="color:var(--red);margin-top:12px;font-size:13px;font-weight:900">⚠️ 全リセット</button>
         </div>
       </div>
 
@@ -389,6 +391,18 @@ summary.label-title::before { content: '🏷️'; margin-right: 8px; font-size: 
   </div>
 </div>
 
+
+<div id="licenseGate" style="display:none; position:fixed; inset:0; background:rgba(20,16,8,0.85); z-index:1000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:linear-gradient(180deg,#fffefa,#f5f0e4); border-radius:18px; padding:28px 24px; max-width:420px; width:100%; text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.4); max-height:90vh; overflow-y:auto;">
+    <div style="font-size:40px">🐉</div>
+    <h2 id="licTitle" style="font-size:20px; margin:10px 0 8px; color:var(--grn);">🔑 ライセンスキー入力</h2>
+    <p id="licDesc" style="font-size:13px; color:var(--dim); font-weight:700; line-height:1.7; margin-bottom:14px;"></p>
+    <input id="licInput" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bdr); font-size:15px; font-family:inherit; font-weight:700; text-align:center; letter-spacing:1px; box-sizing:border-box;" autocomplete="off" spellcheck="false">
+    <div id="licMsg" style="font-size:12px; font-weight:700; min-height:18px; margin:10px 0; color:var(--red);"></div>
+    <button id="licBtnGo" class="modal-close" onclick="submitLicense()">認証する</button>
+    <div style="margin-top:14px;"><a id="licBuy" href="#" target="_blank" rel="noopener" style="font-size:12px; color:var(--dim); font-weight:700; display:none;">購入はこちら（Gumroad）</a></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="combo-fx" id="comboFx"></div>
 <div class="modal-ov no-select" id="modOv" onclick="closeMod()"><div class="modal" id="mod" onclick="event.stopPropagation()"></div></div>
@@ -399,7 +413,7 @@ summary.label-title::before { content: '🏷️'; margin-right: 8px; font-size: 
 <audio id="bgmAudio"></audio>
 
 <script>
-const ITEMS={bread:{e:'🍞',n:'パン',t:'food'},cheese:{e:'🧀',n:'チーズ',t:'food'},apple:{e:'🍎',n:'りんご',t:'food'},grape:{e:'🍇',n:'ぶどう',t:'food'},steak:{e:'🥩',n:'ステーキ',t:'food'},fish:{e:'🐟',n:'魚',t:'food'},corn:{e:'🌽',n:'とうもろこし',t:'food'},carrot:{e:'🥕',n:'にんじん',t:'food'},honey:{e:'🍯',n:'はちみつ',t:'food'},cake:{e:'🎂',n:'ケーキ',t:'food'},milk:{e:'🥛',n:'ミルク',t:'drink'},ale:{e:'🍺',n:'エール',t:'drink'},wine:{e:'🍷',n:'ワイン',t:'drink'},coffee:{e:'☕',n:'コーヒー',t:'drink'},juice:{e:'🧃',n:'ジュース',t:'drink'},grimoire:{e:'📜',n:'魔導書',t:'rare'},key:{e:'🗝️',n:'宝箱の鍵',t:'rare'},gem:{e:'💎',n:'魔石',t:'rare'}};
+const ITEMS={bread:{e:'🍞',n:'パン',ne:'Bread',t:'food'},cheese:{e:'🧀',n:'チーズ',ne:'Cheese',t:'food'},apple:{e:'🍎',n:'りんご',ne:'Apple',t:'food'},grape:{e:'🍇',n:'ぶどう',ne:'Grapes',t:'food'},steak:{e:'🥩',n:'ステーキ',ne:'Steak',t:'food'},fish:{e:'🐟',n:'魚',ne:'Fish',t:'food'},corn:{e:'🌽',n:'とうもろこし',ne:'Corn',t:'food'},carrot:{e:'🥕',n:'にんじん',ne:'Carrot',t:'food'},honey:{e:'🍯',n:'はちみつ',ne:'Honey',t:'food'},cake:{e:'🎂',n:'ケーキ',ne:'Cake',t:'food'},milk:{e:'🥛',n:'ミルク',ne:'Milk',t:'drink'},ale:{e:'🍺',n:'エール',ne:'Ale',t:'drink'},wine:{e:'🍷',n:'ワイン',ne:'Wine',t:'drink'},coffee:{e:'☕',n:'コーヒー',ne:'Coffee',t:'drink'},juice:{e:'🧃',n:'ジュース',ne:'Juice',t:'drink'},grimoire:{e:'📜',n:'魔導書',ne:'Grimoire',t:'rare'},key:{e:'🗝️',n:'宝箱の鍵',ne:'Treasure Key',t:'rare'},gem:{e:'💎',n:'魔石',ne:'Magic Gem',t:'rare'}};
 const STAR_REWARDS={1:{items:['bread','carrot','juice'],count:1,gold:0,xp:10},2:{items:['bread','carrot','cheese','apple','milk','juice'],count:2,gold:1,xp:20},3:{items:['cheese','apple','grape','fish','corn','coffee','ale'],count:3,gold:2,xp:40},4:{items:['steak','grape','honey','wine','cake','fish','corn','coffee'],count:4,gold:4,xp:70},5:{items:['steak','honey','cake','wine','ale','grimoire','key','gem'],count:5,gold:8,xp:100}};
 
 function shadeColor(color, percent) {
@@ -432,6 +446,8 @@ function mkPx(c, decoLv){
 
 const DECOS={1:'',2:'👑',4:'🎩',6:'🌸',8:'⭐',10:'💎'};
 const DECO_NAMES={1:'なし',2:'👑 王冠',4:'🎩 帽子',6:'🌸 桜',8:'⭐ 星',10:'💎 宝石'};
+const DECO_NAMES_EN={1:'None',2:'👑 Crown',4:'🎩 Hat',6:'🌸 Sakura',8:'⭐ Star',10:'💎 Gem'};
+function decoName(lv){ return L() ? (DECO_NAMES_EN[lv] || DECO_NAMES[lv] || '') : (DECO_NAMES[lv] || ''); }
 
 function drawPx(canvas, c, size, lv, forceDeco){
     canvas.width=size;canvas.height=size;
@@ -444,44 +460,44 @@ function drawPx(canvas, c, size, lv, forceDeco){
 }
 
 const CREATURES=[
-  {id:'chicken',name:'にわとり',tier:1,cost:{bread:3},fav:'corn',maxLv:5,body:'#ffffff',detail:'#e8c840',acc:'#e04020',acc2:'#f0d030',desc:'朝を告げる元気な鳥。', map:["              ","   aaa      ","  abwbae    ","  bbbbbcc   ","  bbbbbbb   ","  bbbbbbb b ","  bbbbbbbbb ","   bbbbbbb  ","     c   c  ","     c   c  "]},
-  {id:'rabbit',name:'うさぎ',tier:1,cost:{carrot:5},fav:'carrot',maxLv:5,body:'#fdf4e3',detail:'#f0d0c0',desc:'もふもふの可愛い生き物。', map:["    b   b     ","    b   b     ","    b   b     ","   bbbbbbb    ","   bwebewb    ","   bbpbbbb    ","   bbbbbbb    ","   bbbbbbb b  ","   bbbbbbb b  ","    b   b     "]},
-  {id:'cat',name:'ねこ',tier:1,cost:{fish:3},fav:'fish',maxLv:5,body:'#888888',detail:'#555555',desc:'自由気ままなハンター。', map:["              ","   b     b  ","   bbbbbbb    ","   bwebebw    ","    bbpbb  b  ","   bbbbbbb b  ","   bbbbbbb b  ","   bbbbbbb    ","    b   b     ","              "]},
-  {id:'dog',name:'いぬ',tier:1,cost:{steak:2},fav:'steak',maxLv:5,body:'#c89b5c',detail:'#8a5030',desc:'忠実な人間の良き友。', map:["              ","    bbbbb     ","   dbbbbbd    ","   dbebebd    ","   dbbpbbd    ","    bbbbb  b  ","   bbbbbbb b  ","   bbbbbbb    ","    b   b     ","              "]},
-  {id:'sheep',name:'ひつじ',tier:1,cost:{bread:5},fav:'bread',maxLv:5,body:'#f4f4ec',detail:'#333333',desc:'ふわふわの毛に包まれている。', map:["              ","    bbbbb     ","   bbbbbbb    ","   ddededd    ","  bbbbbbbbb   ","  bbbbbbbbb   ","  bbbbbbbbb   ","   bbbbbbb    ","    d   d     ","    d   d     "]},
-  {id:'pig',name:'ぶた',tier:1,cost:{corn:4},fav:'apple',maxLv:5,body:'#fba3a3',detail:'#e08080',desc:'よく食べる食いしん坊。', map:["              ","    b   b     ","    bbbbb     ","    bebeb     ","   bbpdpbb    ","   bbbbbbb b  ","   bbbbbbbbb  ","    bbbbb     ","    d   d     ","              "]},
-  {id:'slime',name:'スライム',tier:1,cost:{juice:3},fav:'juice',maxLv:5,body:'#5ec4e8',detail:'#2a90b4',desc:'ぷるぷる動く不思議なゼリー。', map:["              ","              ","              ","      b       ","    bbbbb     ","   blbeblb    ","   bbbbbbbb   ","  bbbbbbbbbb  "," dbbbbbbbbd   ","   dddddddd   "]},
-  {id:'cow',name:'うし',tier:2,cost:{corn:8},fav:'corn',maxLv:6,body:'#ffffff',detail:'#303030',acc:'#ffb0c0',desc:'のんびり草を食べる。', map:["              ","   d     d  ","   bbbbbbb    ","   bbedebb    ","   bbabbbb    ","  bbdbbbbbbb  ","  bbbbdbbbbb  ","  bbbbbbdbbb  ","   d   d  d   ","              "]},
-  {id:'horse',name:'うま',tier:2,cost:{apple:8},fav:'apple',maxLv:6,body:'#8a5030',detail:'#402010',desc:'風のように野を駆ける。', map:["    d d       ","    dbbbb     ","    dbweb     ","    bbbbbb    ","     bbbbbbbb ","     bbbbbbbb ","     bbbbbbbb ","     d  d  d  ","              ","              "]},
-  {id:'deer',name:'しか',tier:2,cost:{grape:6},fav:'grape',maxLv:6,body:'#c08040',detail:'#f0e0b0',desc:'立派なツノを持つ森の住人。', map:["   d     d  ","   d     d  ","    bbbbb     ","    bebeb     ","   bbbbbbbbb  ","   bbldlbbbb  ","    bbbbb     ","    d   d     ","              ","              "]},
-  {id:'fox',name:'きつね',tier:2,cost:{fish:6},fav:'fish',maxLv:6,body:'#e87820',detail:'#ffffff',desc:'賢くてイタズラ好き。', map:["              ","   b     b  ","   bbbbbbb    ","   bbebebb    ","   ddbbbdd    ","   ddbbbdd b  ","    bbbbb db  ","    bbbbb  d  ","    d   d     ","              "]},
-  {id:'owl',name:'ふくろう',tier:2,cost:{coffee:5},fav:'coffee',maxLv:6,body:'#8a6040',detail:'#d0b080',acc:'#f0d030',desc:'夜の森を静かに見守る。', map:["              ","   b     b  ","   dbbbbbd    ","   dweewbd    ","   dbbabbd    ","   dbbbbbd    ","   bdbbbdb    ","   bbbbbbb    ","    d   d     ","              "]},
-  {id:'mushroom',name:'キノコ族',tier:2,cost:{bread:6},fav:'honey',maxLv:6,body:'#e0c890',detail:'#e03030',acc:'#ffffff',desc:'歩く不思議なキノコ。', map:["              ","    ddddd     ","   daadadd    ","   dddaddd    ","   daaddad    ","    bbbbb     ","    bebeb     ","    bbbbb     ","    bbbbb     ","    b   b     "]},
-  {id:'turtle',name:'亀',tier:2,cost:{fish:8},fav:'fish',maxLv:6,body:'#509050',detail:'#306030',acc:'#80a060',desc:'硬い甲羅を持つ長寿の生き物。', map:["              ","              ","    bbbbb     ","   bdddddb    ","   ddddddd    ","  bbdddddbb   ","  bbaaaaabb   ","    b   b     ","    d   d     ","              "]},
-  {id:'hobbit',name:'ホビット',tier:2,cost:{bread:10},fav:'ale',maxLv:6,body:'#f0d0b0',detail:'#a06040',acc:'#40a040',desc:'陽気で食べるのが大好きな小人。', map:["              ","    ddddd     ","    bbbbb     ","    bwebe     ","    bbpbb     ","     aaa      ","    aaaaa     ","     aaa      ","    d   d     ","              "]},
-  {id:'wolf',name:'おおかみ',tier:3,cost:{steak:10},fav:'steak',maxLv:7,body:'#707880',detail:'#b0b8c0',desc:'群れで狩りをする誇り高き獣。', map:["              ","   b     b  ","   bbbbbbb    ","   bwebebw    ","    bbbbb     ","    bbbbbb b  ","    bbbbbb b  ","    bbbbbb    ","    d   d     ","              "]},
-  {id:'eagle',name:'おおわし',tier:3,cost:{fish:8},fav:'fish',maxLv:7,body:'#5a3a20',detail:'#e0e0e0',acc:'#f0d030',desc:'空の王様。目がとても良い。', map:["              ","              ","    ddddd     ","   ddebadd    ","  bdddddd b   ","  bbbbbbbbbb  ","   bbbbbb     ","    bbb       ","    a a       ","              "]},
-  {id:'bear',name:'くま',tier:3,cost:{honey:8},fav:'honey',maxLv:7,body:'#6a4020',detail:'#c09060',desc:'力持ちでハチミツが大好き。', map:["              ","   b     b  ","   bbbbbbb    ","   bbebebb    ","   bbdbdbb    ","   bbbbbbbb   ","   bbbbbbbb   ","   bbbbbbbb   ","    b   b     ","              "]},
-  {id:'goblin',name:'ゴブリン',tier:3,cost:{ale:6},fav:'ale',maxLv:7,body:'#50a050',detail:'#306030',acc:'#604030',desc:'洞窟に住むイタズラ小鬼。', map:["              ","    bbbbb     ","   bbwbebw    ","    bbbbb     ","   dbbabab    ","   ddbbbdd    ","     bbb      ","     b b      ","     b b      ","              "]},
-  {id:'fairy',name:'妖精',tier:3,cost:{cake:5},fav:'cake',maxLv:7,body:'#ffc0c0',detail:'#a0e0ff',acc:'#ffeb5c',desc:'キラキラ光る小さな妖精。', map:["              ","      a       ","     bbb      ","    bbebb     ","     bwb      ","   ddbbbdd    ","   ddbbbdd    ","     bbb      ","     b b      ","              "]},
-  {id:'skeleton',name:'スケルトン',tier:3,cost:{coffee:6},fav:'coffee',maxLv:7,body:'#f4f4f4',detail:'#444444',desc:'カタカタ鳴る骨だけの魔物。', map:["              ","    bbbbb     ","    bdbdb     ","    bbdbb     ","     bbb      ","   bbdbdbb    ","   bbdbdbb    ","     bbb      ","    db bd     ","              "]},
-  {id:'dwarf',name:'ドワーフ',tier:3,cost:{ale:10},fav:'ale',maxLv:7,body:'#f0c0a0',detail:'#805040',acc:'#808080',desc:'頑強で酒好きな地下の職人。', map:["              ","    ddddd     ","    bbbbb     ","    bwebe     ","    ddddd     ","   addddda    ","   addddda    ","    ddddd     ","    b   b     ","              "]},
-  {id:'troll',name:'トロル',tier:4,cost:{steak:12},fav:'steak',maxLv:8,body:'#6a8a5c',detail:'#405a30',acc:'#8a7a60',desc:'巨体で怪力を持つ森の主。', map:["              ","    bbbbbb    ","    bdwdbb    ","   bbbpbbb    ","   bbbpbbbb   ","    bbbbbbb   ","    bbbbbbb   ","    bbbbbbb   ","   a a a a    ","              "]},
-  {id:'orc',name:'オーク',tier:4,cost:{steak:10},fav:'steak',maxLv:8,body:'#5a9a5a',detail:'#3a6a3a',acc:'#f4f4d4',desc:'好戦的な猪頭の戦士。', map:["              ","    bbbbb     ","    brbrb     ","    bapab     ","     bbb      ","  abbbbbbb a  ","  ddbbbbbdd   ","    bbbbb     ","    b   b     ","              "]},
-  {id:'griffin',name:'グリフォン',tier:4,cost:{steak:10},fav:'steak',maxLv:8,body:'#d0a040',detail:'#e4d4b4',acc:'#ffffff',desc:'鷲の頭と獅子の体を持つ幻獣。', map:["   bbb        ","   bwebbb     ","   bbbbbbbb   ","   dbbbbbbd   ","  adbbbbbbda  ","  adbbbbbbda  ","   bbbbbbbb   ","   d  d  d    ","              ","              "]},
-  {id:'unicorn',name:'ユニコーン',tier:4,cost:{cake:8},fav:'cake',maxLv:8,body:'#f8f8ff',detail:'#d4e4ff',acc:'#f4d440',desc:'額に美しい角を持つ聖なる獣。', map:["     a        ","     a bbb    ","    bbbeb     ","    bbpbbbbb  ","     bbbbbbbb ","    dbbbbbbbb ","     bbbbbbbb ","     d  d  d  ","              ","              "]},
-  {id:'phoenix',name:'フェニックス',tier:4,cost:{grimoire:3},fav:'wine',maxLv:8,body:'#f44424',detail:'#f4a424',acc:'#f4f424',desc:'炎を纏い何度でも蘇る不死鳥。', map:["       a      ","      adb     ","      bdbdb   ","    adeebda   ","  dddbbbbbddd ","  dddbbbbbddd ","    bbbbbbb   ","     d   d    ","              ","              "]},
-  {id:'elf',name:'エルフ',tier:4,cost:{},fav:'wine',maxLv:8,body:'#f0d0b0',detail:'#40a040',acc:'#e0c040',hidden:true,desc:'森の奥深くで生きる美しき種族。', map:["              ","    dbbbd     ","   bbbbbbb    ","   dbwebbd    ","    bbpbb     ","     ddd      ","    ddddd     ","     ddd      ","    b   b     ","              "]},
-  {id:'babydragon',name:'ベビードラゴン',tier:5,cost:{steak:15},fav:'steak',maxLv:9,body:'#40a8c8',detail:'#d8e8f8',acc:'#206888',desc:'まだ小さいが立派なドラゴン。', map:["              ","   a  a       ","   abbd       ","   bwebeb     ","    bbbbb     ","   dbbbbbd    ","   dbbbbbd b  ","    bbbbb  b  ","    a   a     ","              "]},
-  {id:'dragon',name:'ドラゴン',tier:5,cost:{steak:20},fav:'steak',maxLv:10,body:'#383838',detail:'#a83838',acc:'#585858',desc:'空を支配する最強のモンスター。', map:["   a   a      ","   abbba      ","   bwebeb     ","    bbbdbb    ","   dbbbbbbda  ","  ddbbbbbbdd  ","  d bbbbbb d  ","  d bbb b  d  ","   a     a    ","              "]},
-  {id:'mimic',name:'ミミック',tier:4,cost:{},fav:'steak',maxLv:8,body:'#a85838',detail:'#f4d448',acc:'#483828',hidden:true,desc:'宝箱に擬態する恐ろしい罠。', map:["              ","              ","   aaaaaaa    ","   abbbwba    ","   addddda    ","   awwwbwa    ","   addddda    ","   aaaaaaa    ","              ","              "]},
-  {id:'bahamut',name:'バハムート',tier:5,cost:{},fav:'wine',maxLv:10,body:'#382858',detail:'#8848a8',acc:'#d8d8f8',hidden:true,desc:'神話に語られる伝説の暗黒竜。', map:["    a   a     ","    b   b     ","   bbaaabb    ","   dweewbd    ","   dbbbbbd    ","   ddbbbdd b  ","   d bbb d b  ","    a   a     ","              ","              "]},
-  {id:'leviathan',name:'リヴァイアサン',tier:5,cost:{},fav:'fish',maxLv:10,body:'#2060a0',detail:'#60a0e0',acc:'#80e0ff',hidden:true,desc:'海を統べる巨大な水竜。', map:["     a        ","    aba       ","   dbweb      ","   bbbbb      ","    bbbbbb a  ","     bbbbbbd  ","    bbbbb  a  ","  aabbb       ","              ","              "]},
-  {id:'giant',name:'巨人',tier:5,cost:{},fav:'steak',maxLv:10,body:'#d0a080',detail:'#806050',acc:'#403020',hidden:true,desc:'山のように巨大な人型の魔物。', map:["    bbbbb     ","   bbbbbbb    ","   bbaaabb    ","   abwewba    ","   bbbbbbb    ","   ccccccc    ","   ccccccc    ","   ccccccc    ","   b b b b    ","              "]}
+  {id:'chicken',name:'にわとり',ne:'Chicken',de:'A cheerful bird that heralds the morning.',tier:1,cost:{bread:3},fav:'corn',maxLv:5,body:'#ffffff',detail:'#e8c840',acc:'#e04020',acc2:'#f0d030',desc:'朝を告げる元気な鳥。', map:["              ","   aaa      ","  abwbae    ","  bbbbbcc   ","  bbbbbbb   ","  bbbbbbb b ","  bbbbbbbbb ","   bbbbbbb  ","     c   c  ","     c   c  "]},
+  {id:'rabbit',name:'うさぎ',ne:'Rabbit',de:'A fluffy little cutie.',tier:1,cost:{carrot:5},fav:'carrot',maxLv:5,body:'#fdf4e3',detail:'#f0d0c0',desc:'もふもふの可愛い生き物。', map:["    b   b     ","    b   b     ","    b   b     ","   bbbbbbb    ","   bwebewb    ","   bbpbbbb    ","   bbbbbbb    ","   bbbbbbb b  ","   bbbbbbb b  ","    b   b     "]},
+  {id:'cat',name:'ねこ',ne:'Cat',de:'A free-spirited hunter.',tier:1,cost:{fish:3},fav:'fish',maxLv:5,body:'#888888',detail:'#555555',desc:'自由気ままなハンター。', map:["              ","   b     b  ","   bbbbbbb    ","   bwebebw    ","    bbpbb  b  ","   bbbbbbb b  ","   bbbbbbb b  ","   bbbbbbb    ","    b   b     ","              "]},
+  {id:'dog',name:'いぬ',ne:'Dog',de:'A loyal and faithful friend.',tier:1,cost:{steak:2},fav:'steak',maxLv:5,body:'#c89b5c',detail:'#8a5030',desc:'忠実な人間の良き友。', map:["              ","    bbbbb     ","   dbbbbbd    ","   dbebebd    ","   dbbpbbd    ","    bbbbb  b  ","   bbbbbbb b  ","   bbbbbbb    ","    b   b     ","              "]},
+  {id:'sheep',name:'ひつじ',ne:'Sheep',de:'Wrapped in soft, fluffy wool.',tier:1,cost:{bread:5},fav:'bread',maxLv:5,body:'#f4f4ec',detail:'#333333',desc:'ふわふわの毛に包まれている。', map:["              ","    bbbbb     ","   bbbbbbb    ","   ddededd    ","  bbbbbbbbb   ","  bbbbbbbbb   ","  bbbbbbbbb   ","   bbbbbbb    ","    d   d     ","    d   d     "]},
+  {id:'pig',name:'ぶた',ne:'Pig',de:'A foodie who loves to eat.',tier:1,cost:{corn:4},fav:'apple',maxLv:5,body:'#fba3a3',detail:'#e08080',desc:'よく食べる食いしん坊。', map:["              ","    b   b     ","    bbbbb     ","    bebeb     ","   bbpdpbb    ","   bbbbbbb b  ","   bbbbbbbbb  ","    bbbbb     ","    d   d     ","              "]},
+  {id:'slime',name:'スライム',ne:'Slime',de:'A wobbly, mysterious jelly.',tier:1,cost:{juice:3},fav:'juice',maxLv:5,body:'#5ec4e8',detail:'#2a90b4',desc:'ぷるぷる動く不思議なゼリー。', map:["              ","              ","              ","      b       ","    bbbbb     ","   blbeblb    ","   bbbbbbbb   ","  bbbbbbbbbb  "," dbbbbbbbbd   ","   dddddddd   "]},
+  {id:'cow',name:'うし',ne:'Cow',de:'Grazes the fields at its own slow pace.',tier:2,cost:{corn:8},fav:'corn',maxLv:6,body:'#ffffff',detail:'#303030',acc:'#ffb0c0',desc:'のんびり草を食べる。', map:["              ","   d     d  ","   bbbbbbb    ","   bbedebb    ","   bbabbbb    ","  bbdbbbbbbb  ","  bbbbdbbbbb  ","  bbbbbbdbbb  ","   d   d  d   ","              "]},
+  {id:'horse',name:'うま',ne:'Horse',de:'Runs across the plains like the wind.',tier:2,cost:{apple:8},fav:'apple',maxLv:6,body:'#8a5030',detail:'#402010',desc:'風のように野を駆ける。', map:["    d d       ","    dbbbb     ","    dbweb     ","    bbbbbb    ","     bbbbbbbb ","     bbbbbbbb ","     bbbbbbbb ","     d  d  d  ","              ","              "]},
+  {id:'deer',name:'しか',ne:'Deer',de:'A forest dweller with magnificent antlers.',tier:2,cost:{grape:6},fav:'grape',maxLv:6,body:'#c08040',detail:'#f0e0b0',desc:'立派なツノを持つ森の住人。', map:["   d     d  ","   d     d  ","    bbbbb     ","    bebeb     ","   bbbbbbbbb  ","   bbldlbbbb  ","    bbbbb     ","    d   d     ","              ","              "]},
+  {id:'fox',name:'きつね',ne:'Fox',de:'Clever and fond of mischief.',tier:2,cost:{fish:6},fav:'fish',maxLv:6,body:'#e87820',detail:'#ffffff',desc:'賢くてイタズラ好き。', map:["              ","   b     b  ","   bbbbbbb    ","   bbebebb    ","   ddbbbdd    ","   ddbbbdd b  ","    bbbbb db  ","    bbbbb  d  ","    d   d     ","              "]},
+  {id:'owl',name:'ふくろう',ne:'Owl',de:'Quietly watches over the night forest.',tier:2,cost:{coffee:5},fav:'coffee',maxLv:6,body:'#8a6040',detail:'#d0b080',acc:'#f0d030',desc:'夜の森を静かに見守る。', map:["              ","   b     b  ","   dbbbbbd    ","   dweewbd    ","   dbbabbd    ","   dbbbbbd    ","   bdbbbdb    ","   bbbbbbb    ","    d   d     ","              "]},
+  {id:'mushroom',name:'キノコ族',ne:'Mushroom Folk',de:'A strange walking mushroom.',tier:2,cost:{bread:6},fav:'honey',maxLv:6,body:'#e0c890',detail:'#e03030',acc:'#ffffff',desc:'歩く不思議なキノコ。', map:["              ","    ddddd     ","   daadadd    ","   dddaddd    ","   daaddad    ","    bbbbb     ","    bebeb     ","    bbbbb     ","    bbbbb     ","    b   b     "]},
+  {id:'turtle',name:'亀',ne:'Turtle',de:'A long-lived creature with a hard shell.',tier:2,cost:{fish:8},fav:'fish',maxLv:6,body:'#509050',detail:'#306030',acc:'#80a060',desc:'硬い甲羅を持つ長寿の生き物。', map:["              ","              ","    bbbbb     ","   bdddddb    ","   ddddddd    ","  bbdddddbb   ","  bbaaaaabb   ","    b   b     ","    d   d     ","              "]},
+  {id:'hobbit',name:'ホビット',ne:'Hobbit',de:'A cheerful little folk who loves food.',tier:2,cost:{bread:10},fav:'ale',maxLv:6,body:'#f0d0b0',detail:'#a06040',acc:'#40a040',desc:'陽気で食べるのが大好きな小人。', map:["              ","    ddddd     ","    bbbbb     ","    bwebe     ","    bbpbb     ","     aaa      ","    aaaaa     ","     aaa      ","    d   d     ","              "]},
+  {id:'wolf',name:'おおかみ',ne:'Wolf',de:'A proud beast that hunts in packs.',tier:3,cost:{steak:10},fav:'steak',maxLv:7,body:'#707880',detail:'#b0b8c0',desc:'群れで狩りをする誇り高き獣。', map:["              ","   b     b  ","   bbbbbbb    ","   bwebebw    ","    bbbbb     ","    bbbbbb b  ","    bbbbbb b  ","    bbbbbb    ","    d   d     ","              "]},
+  {id:'eagle',name:'おおわし',ne:'Eagle',de:'King of the skies, with eyes that miss nothing.',tier:3,cost:{fish:8},fav:'fish',maxLv:7,body:'#5a3a20',detail:'#e0e0e0',acc:'#f0d030',desc:'空の王様。目がとても良い。', map:["              ","              ","    ddddd     ","   ddebadd    ","  bdddddd b   ","  bbbbbbbbbb  ","   bbbbbb     ","    bbb       ","    a a       ","              "]},
+  {id:'bear',name:'くま',ne:'Bear',de:'Mighty, and crazy about honey.',tier:3,cost:{honey:8},fav:'honey',maxLv:7,body:'#6a4020',detail:'#c09060',desc:'力持ちでハチミツが大好き。', map:["              ","   b     b  ","   bbbbbbb    ","   bbebebb    ","   bbdbdbb    ","   bbbbbbbb   ","   bbbbbbbb   ","   bbbbbbbb   ","    b   b     ","              "]},
+  {id:'goblin',name:'ゴブリン',ne:'Goblin',de:'A mischievous cave-dwelling imp.',tier:3,cost:{ale:6},fav:'ale',maxLv:7,body:'#50a050',detail:'#306030',acc:'#604030',desc:'洞窟に住むイタズラ小鬼。', map:["              ","    bbbbb     ","   bbwbebw    ","    bbbbb     ","   dbbabab    ","   ddbbbdd    ","     bbb      ","     b b      ","     b b      ","              "]},
+  {id:'fairy',name:'妖精',ne:'Fairy',de:'A tiny fairy sparkling with light.',tier:3,cost:{cake:5},fav:'cake',maxLv:7,body:'#ffc0c0',detail:'#a0e0ff',acc:'#ffeb5c',desc:'キラキラ光る小さな妖精。', map:["              ","      a       ","     bbb      ","    bbebb     ","     bwb      ","   ddbbbdd    ","   ddbbbdd    ","     bbb      ","     b b      ","              "]},
+  {id:'skeleton',name:'スケルトン',ne:'Skeleton',de:'A clattering monster of bare bones.',tier:3,cost:{coffee:6},fav:'coffee',maxLv:7,body:'#f4f4f4',detail:'#444444',desc:'カタカタ鳴る骨だけの魔物。', map:["              ","    bbbbb     ","    bdbdb     ","    bbdbb     ","     bbb      ","   bbdbdbb    ","   bbdbdbb    ","     bbb      ","    db bd     ","              "]},
+  {id:'dwarf',name:'ドワーフ',ne:'Dwarf',de:'A tough, ale-loving underground craftsman.',tier:3,cost:{ale:10},fav:'ale',maxLv:7,body:'#f0c0a0',detail:'#805040',acc:'#808080',desc:'頑強で酒好きな地下の職人。', map:["              ","    ddddd     ","    bbbbb     ","    bwebe     ","    ddddd     ","   addddda    ","   addddda    ","    ddddd     ","    b   b     ","              "]},
+  {id:'troll',name:'トロル',ne:'Troll',de:'A giant master of the forest with monstrous strength.',tier:4,cost:{steak:12},fav:'steak',maxLv:8,body:'#6a8a5c',detail:'#405a30',acc:'#8a7a60',desc:'巨体で怪力を持つ森の主。', map:["              ","    bbbbbb    ","    bdwdbb    ","   bbbpbbb    ","   bbbpbbbb   ","    bbbbbbb   ","    bbbbbbb   ","    bbbbbbb   ","   a a a a    ","              "]},
+  {id:'orc',name:'オーク',ne:'Orc',de:'A warlike boar-headed warrior.',tier:4,cost:{steak:10},fav:'steak',maxLv:8,body:'#5a9a5a',detail:'#3a6a3a',acc:'#f4f4d4',desc:'好戦的な猪頭の戦士。', map:["              ","    bbbbb     ","    brbrb     ","    bapab     ","     bbb      ","  abbbbbbb a  ","  ddbbbbbdd   ","    bbbbb     ","    b   b     ","              "]},
+  {id:'griffin',name:'グリフォン',ne:'Griffin',de:'A phantom beast with an eagle head and a lion body.',tier:4,cost:{steak:10},fav:'steak',maxLv:8,body:'#d0a040',detail:'#e4d4b4',acc:'#ffffff',desc:'鷲の頭と獅子の体を持つ幻獣。', map:["   bbb        ","   bwebbb     ","   bbbbbbbb   ","   dbbbbbbd   ","  adbbbbbbda  ","  adbbbbbbda  ","   bbbbbbbb   ","   d  d  d    ","              ","              "]},
+  {id:'unicorn',name:'ユニコーン',ne:'Unicorn',de:'A sacred beast with a beautiful horn.',tier:4,cost:{cake:8},fav:'cake',maxLv:8,body:'#f8f8ff',detail:'#d4e4ff',acc:'#f4d440',desc:'額に美しい角を持つ聖なる獣。', map:["     a        ","     a bbb    ","    bbbeb     ","    bbpbbbbb  ","     bbbbbbbb ","    dbbbbbbbb ","     bbbbbbbb ","     d  d  d  ","              ","              "]},
+  {id:'phoenix',name:'フェニックス',ne:'Phoenix',de:'An immortal bird wreathed in flame, reborn again and again.',tier:4,cost:{grimoire:3},fav:'wine',maxLv:8,body:'#f44424',detail:'#f4a424',acc:'#f4f424',desc:'炎を纏い何度でも蘇る不死鳥。', map:["       a      ","      adb     ","      bdbdb   ","    adeebda   ","  dddbbbbbddd ","  dddbbbbbddd ","    bbbbbbb   ","     d   d    ","              ","              "]},
+  {id:'elf',name:'エルフ',ne:'Elf',de:'A beautiful people living deep in the forest.',tier:4,cost:{},fav:'wine',maxLv:8,body:'#f0d0b0',detail:'#40a040',acc:'#e0c040',hidden:true,desc:'森の奥深くで生きる美しき種族。', map:["              ","    dbbbd     ","   bbbbbbb    ","   dbwebbd    ","    bbpbb     ","     ddd      ","    ddddd     ","     ddd      ","    b   b     ","              "]},
+  {id:'babydragon',name:'ベビードラゴン',ne:'Baby Dragon',de:'Small, but already a proper dragon.',tier:5,cost:{steak:15},fav:'steak',maxLv:9,body:'#40a8c8',detail:'#d8e8f8',acc:'#206888',desc:'まだ小さいが立派なドラゴン。', map:["              ","   a  a       ","   abbd       ","   bwebeb     ","    bbbbb     ","   dbbbbbd    ","   dbbbbbd b  ","    bbbbb  b  ","    a   a     ","              "]},
+  {id:'dragon',name:'ドラゴン',ne:'Dragon',de:'The mightiest monster, ruler of the skies.',tier:5,cost:{steak:20},fav:'steak',maxLv:10,body:'#383838',detail:'#a83838',acc:'#585858',desc:'空を支配する最強のモンスター。', map:["   a   a      ","   abbba      ","   bwebeb     ","    bbbdbb    ","   dbbbbbbda  ","  ddbbbbbbdd  ","  d bbbbbb d  ","  d bbb b  d  ","   a     a    ","              "]},
+  {id:'mimic',name:'ミミック',ne:'Mimic',de:'A terrifying trap disguised as a treasure chest.',tier:4,cost:{},fav:'steak',maxLv:8,body:'#a85838',detail:'#f4d448',acc:'#483828',hidden:true,desc:'宝箱に擬態する恐ろしい罠。', map:["              ","              ","   aaaaaaa    ","   abbbwba    ","   addddda    ","   awwwbwa    ","   addddda    ","   aaaaaaa    ","              ","              "]},
+  {id:'bahamut',name:'バハムート',ne:'Bahamut',de:'The legendary dark dragon of myth.',tier:5,cost:{},fav:'wine',maxLv:10,body:'#382858',detail:'#8848a8',acc:'#d8d8f8',hidden:true,desc:'神話に語られる伝説の暗黒竜。', map:["    a   a     ","    b   b     ","   bbaaabb    ","   dweewbd    ","   dbbbbbd    ","   ddbbbdd b  ","   d bbb d b  ","    a   a     ","              ","              "]},
+  {id:'leviathan',name:'リヴァイアサン',ne:'Leviathan',de:'A colossal sea dragon ruling the oceans.',tier:5,cost:{},fav:'fish',maxLv:10,body:'#2060a0',detail:'#60a0e0',acc:'#80e0ff',hidden:true,desc:'海を統べる巨大な水竜。', map:["     a        ","    aba       ","   dbweb      ","   bbbbb      ","    bbbbbb a  ","     bbbbbbd  ","    bbbbb  a  ","  aabbb       ","              ","              "]},
+  {id:'giant',name:'巨人',ne:'Giant',de:'A humanoid monster as big as a mountain.',tier:5,cost:{},fav:'steak',maxLv:10,body:'#d0a080',detail:'#806050',acc:'#403020',hidden:true,desc:'山のように巨大な人型の魔物。', map:["    bbbbb     ","   bbbbbbb    ","   bbaaabb    ","   abwewba    ","   bbbbbbb    ","   ccccccc    ","   ccccccc    ","   ccccccc    ","   b b b b    ","              "]}
 ];
 
-const STAGES=[{id:'meadow',name:'草原'},{id:'village',name:'村'},{id:'forest',name:'深い森'},{id:'waterfall',name:'滝'}];
-const TITLES=[{lv:1,name:'荒れ地の開拓者',req:0},{lv:2,name:'見習い農家',req:300},{lv:3,name:'旅の冒険者',req:800},{lv:4,name:'村の守り手',req:2000},{lv:5,name:'伝説の農家',req:5000},{lv:6,name:'竜騎士',req:10000},{lv:7,name:'UNCHAINED',req:18000},{lv:8,name:'竜の使徒',req:30000},{lv:9,name:'龍神の眷属',req:48000},{lv:10,name:'伝説の解放者',req:72000},{lv:11,name:'龍王の盟友',req:105000},{lv:12,name:'DRAGON UNCHAINED',req:150000}];
+const STAGES=[{id:'meadow',name:'草原',ne:'Meadow'},{id:'village',name:'村',ne:'Village'},{id:'forest',name:'深い森',ne:'Deep Forest'},{id:'waterfall',name:'滝',ne:'Waterfall'}];
+const TITLES=[{lv:1,name:'荒れ地の開拓者',ne:'Wasteland Pioneer',req:0},{lv:2,name:'見習い農家',ne:'Novice Farmer',req:300},{lv:3,name:'旅の冒険者',ne:'Traveling Adventurer',req:800},{lv:4,name:'村の守り手',ne:'Guardian of the Village',req:2000},{lv:5,name:'伝説の農家',ne:'Legendary Farmer',req:5000},{lv:6,name:'竜騎士',ne:'Dragon Knight',req:10000},{lv:7,name:'UNCHAINED',req:18000},{lv:8,name:'竜の使徒',ne:'Apostle of Dragons',req:30000},{lv:9,name:'龍神の眷属',ne:'Kin of the Dragon God',req:48000},{lv:10,name:'伝説の解放者',ne:'Legendary Liberator',req:72000},{lv:11,name:'龍王の盟友',ne:'Ally of the Dragon King',req:105000},{lv:12,name:'DRAGON UNCHAINED',req:150000}];
 
 const BG_IMAGES = {
   meadow: { normal_day: 'bg_meadow.jpg', normal_night: 'bg_meadow_night.jpg', decay_day: 'bg_meadow_decay.jpg', decay_night: 'bg_meadow_decay_night.jpg' },
@@ -491,6 +507,29 @@ const BG_IMAGES = {
 };
 
 const SK='uf-v6';
+// ===== 言語設定（販売版 i18n: 日本語 / 英語 切替） =====
+let LANG = localStorage.getItem('uf-lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en');
+function L(){ return LANG === 'en'; }
+function setLang(l){ localStorage.setItem('uf-lang', l); location.reload(); }
+const UI = {"ja": {"navStatus": "📊 状況・統計", "navTasks": "🌾 タスク", "navCompanions": "🐉 仲間", "ofToday": "今日の奉納金", "ofMonth": "今月の奉納", "ofTotal": "累計奉納金", "logTitle": "📜 最近のログ", "resetDay": "🔄 今日リセット", "backup": "📤 バックアップ", "restoreFile": "📥 ファイル復元", "restoreText": "📋 テキスト復元", "resetAll": "⚠️ 全リセット", "resetAllConfirm": "全データ削除？", "langBtn": "🌐 English", "licenseBtn": "🔑 ライセンス", "goal": "目標", "goalUnset": "未設定", "pastEdit": "📅 過去編集中", "backToday": "今日に戻る", "decayWarn": "⚠️ 世界が荒廃中（タスク実行で復活！）", "resEmpty": "タスクを完了してアイテムを集めよう", "noTasks": "まだタスクがないよ。<br>下の「タスク追加」から自分の習慣を登録しよう！", "taskHint": "タップで完了 ／ −で取り消し", "labelMgr": "🏷️ ラベル一括管理", "unclassified": "未分類", "addTask": "➕ タスク追加", "taskName": "タスク名", "difficulty": "難易度:", "priority": "優先度:", "prioHigh": "🔴 高", "prioMid": "🟡 中", "prioLow": "🟢 低", "savOpt": "節約額（任意）", "add": "追加する", "newLabel": "➕ 新規ラベル...", "newLabelName": "新規ラベル名", "statsTotal": "🏆 総合記録", "totalXp": "累計経験値", "maxStreak": "最高連続記録", "curStreak": "現在の連続記録", "statsByTask": "📈 タスク別 実行回数（グラフ）", "companions": "仲間たち", "chest": "🗝️ 宝箱", "summon": "📜 召喚陣", "alchemy": "🔮 錬金釜", "logEmpty": "まだ何もやってない。", "fav": "好物", "affection": "なつき度", "feedSection": "🍽 エサをあげる", "stageSection": "📍 配置ステージ", "decoSection": "✨ 装飾", "noPlace": "ー (配置しない)", "close": "閉じる", "howToGet": "🤝 入手方法", "hiddenDesc": "正体不明のモンスター。", "gachaOnly": "このモンスターはガチャ（宝箱/召喚陣）でのみ出現します。", "tameIt": "🤝 手なづける！", "notEnough": "素材不足", "noFood": "エサがない…タスクを完了して集めよう！", "lack": "足りない！", "lackMat": "素材が足りない！", "awesome": "やったぜ！", "pickFirst": "最初の相棒を選ぼう！", "pickNote": "※後でタスクをこなせば他のキャラも仲間にできるぜ！", "pickDone": "相棒が決まったぜ！", "bonusTitle": "🎁 ログインボーナス", "bonusThanks": "今日も来てくれてありがとう！", "bonusXpLine": "ゲットだぜ！", "bonusKeyDay": "🎉 7日連続達成！<br>「宝箱の鍵」をゲット！", "bonusItem": "本日のオマケ素材：", "claim": "受け取る", "skip": "スキップ", "tut1": "「タスク名」を入力して追加してみよう！", "tut2": "追加できたな！次はタスクをタップして完了させてみろ！", "tut2sub": "（※XPとアイテムがもらえるぞ）", "tut3": "ナイス！これでアイテムゲットだ。<br>ゼロの日を作らないのがコツだぜ！", "tutDone": "チュートリアル完了！", "chatterAdd": "タスクを追加しようぜ！", "revived": "🌱 世界に生命力が戻った！", "lackKey": "🗝️ 宝箱の鍵が足りない！", "lackGrim": "📜 魔導書が足りない！", "chestRare": "🎁 宝箱からレア素材が出た！", "chestLoot": "🎁 宝箱からお宝が出た！", "summonRare": "🪄 召喚陣からレア素材が出た！", "summonLoot": "🪄 召喚陣からお供え物が出た！", "impConfirm": "現在のデータを上書きして復元します。よろしいですか？", "impDone": "復元完了！", "impBad": "ファイルを読み込めませんでした", "pasteTitle": "📋 テキストから復元", "pasteDesc": "JSONをペースト", "pasteBtn": "復元する", "licTitle": "🔑 ライセンスキー入力", "licDesc": "このアプリは販売版です。Gumroadで購入時に発行されたライセンスキーを入力してください。認証は初回のみで、結果はこの端末に保存されます。", "licPlaceholder": "ライセンスキー (XXXX-XXXX-XXXX-XXXX)", "licBtn": "認証する", "licBuy": "購入はこちら（Gumroad）", "licChecking": "確認中…", "licInvalid": "キーを確認できませんでした。入力間違いがないか確認してください。", "licRefunded": "このキーは返金・無効化されているため使用できません。", "licNetErr": "認証サーバーに接続できませんでした。通信環境を確認して、もう一度お試しください。", "licOk": "認証完了！ようこそ！", "tipDefault": "✏️を押して格言をセットしよう", "labelEx": "ラベル名 (例: 運動)", "labelMgrTitle": "🏷️ ラベル一括設定", "labelMgrDesc": "ラベル名を入力して、割り当てるタスクを選んでくれ！", "apply": "まとめて適用", "cancel": "キャンセル", "saveBtn": "保存する", "editTaskTitle": "✏️ タスク編集", "labelField": "ラベル", "savField": "節約額（任意）", "nameReq": "タスク名を入力してね！", "taskUpdated": "タスクを更新したぜ！", "childAddTitle": "➕ 子タスク追加", "childNamePh": "子タスク名", "childAdded": "子タスクを追加したぜ！", "childNameReq": "子タスク名を入力してね", "bulkNone": "タスクが選ばれてないぞ！", "alchTitle": "🔮 錬金釜", "alchDesc": "不要なアイテムを変換するぜ！", "alchBtn": "錬金する", "alchPick": "アイテムを両方選んでくれ", "idEditorTitle": "👑 アイデンティティ＆目標", "idField": "コアアイデンティティ（どういう人間か）", "goalField": "今月の目標（何を達成するか）", "tipsTitle": "✏️ カスタム格言", "tipsDesc": "ローテーション表示。", "tipPh": "格言を入力", "addTip": "＋ 格言を追加", "saveSettings": "保存", "settingsSaved": "設定を保存した！", "notifBody": "今日のタスク、まだ記録してないぞ！"}, "en": {"navStatus": "📊 Status", "navTasks": "🌾 Tasks", "navCompanions": "🐉 Companions", "ofToday": "Today’s Offering", "ofMonth": "This Month", "ofTotal": "Total Offerings", "logTitle": "📜 Recent Log", "resetDay": "🔄 Reset Day", "backup": "📤 Backup", "restoreFile": "📥 Restore File", "restoreText": "📋 Restore Text", "resetAll": "⚠️ Reset All", "resetAllConfirm": "Delete ALL data?", "langBtn": "🌐 日本語", "licenseBtn": "🔑 License", "goal": "Goal", "goalUnset": "Not set", "pastEdit": "📅 Editing the past", "backToday": "Back to today", "decayWarn": "⚠️ The world is withering (complete a task to revive it!)", "resEmpty": "Complete tasks to collect items", "noTasks": "No tasks yet.<br>Add your habits from “Add Task” below!", "taskHint": "Tap to complete / − to undo", "labelMgr": "🏷️ Manage Labels", "unclassified": "Uncategorized", "addTask": "➕ Add Task", "taskName": "Task name", "difficulty": "Difficulty:", "priority": "Priority:", "prioHigh": "🔴 High", "prioMid": "🟡 Mid", "prioLow": "🟢 Low", "savOpt": "Amount saved (optional)", "add": "Add", "newLabel": "➕ New label...", "newLabelName": "New label name", "statsTotal": "🏆 Lifetime Records", "totalXp": "Total XP", "maxStreak": "Best Streak", "curStreak": "Current Streak", "statsByTask": "📈 Completions per Task", "companions": "Companions", "chest": "🗝️ Chest", "summon": "📜 Summon", "alchemy": "🔮 Alchemy", "logEmpty": "Nothing here yet.", "fav": "Favorite", "affection": "Bond", "feedSection": "🍽 Feed", "stageSection": "📍 Stage Placement", "decoSection": "✨ Decoration", "noPlace": "— (Not placed)", "close": "Close", "howToGet": "🤝 How to Get", "hiddenDesc": "A mysterious monster.", "gachaOnly": "This monster only appears via gacha (Chest / Summon).", "tameIt": "🤝 Tame it!", "notEnough": "Not enough materials", "noFood": "No food… complete tasks to gather some!", "lack": "Not enough!", "lackMat": "Not enough materials!", "awesome": "Awesome!", "pickFirst": "Choose your first companion!", "pickNote": "You can befriend the others later by completing tasks!", "pickDone": "Your companion is set!", "bonusTitle": "🎁 Login Bonus", "bonusThanks": "Thanks for stopping by today!", "bonusXpLine": "earned!", "bonusKeyDay": "🎉 7-day streak!<br>You got a Treasure Key!", "bonusItem": "Today’s bonus item: ", "claim": "Claim", "skip": "Skip", "tut1": "Type a task name and add your first task!", "tut2": "Nice! Now tap the task to complete it!", "tut2sub": "(You’ll earn XP and items!)", "tut3": "Nice! Items earned.<br>The trick is simple: never make it a zero day!", "tutDone": "Tutorial complete!", "chatterAdd": "Add a task, let’s go!", "revived": "🌱 Life has returned to the world!", "lackKey": "🗝️ You need a Treasure Key!", "lackGrim": "📜 You need a Grimoire!", "chestRare": "🎁 Rare materials from the chest!", "chestLoot": "🎁 Treasure from the chest!", "summonRare": "🪄 Rare materials from the summoning circle!", "summonLoot": "🪄 Offerings from the summoning circle!", "impConfirm": "This will overwrite your current data. Continue?", "impDone": "Restore complete!", "impBad": "Could not read that file", "pasteTitle": "📋 Restore from Text", "pasteDesc": "Paste your backup JSON", "pasteBtn": "Restore", "licTitle": "🔑 Enter License Key", "licDesc": "This is the paid edition. Enter the license key issued by Gumroad when you purchased. You only need to do this once — the result is saved on this device.", "licPlaceholder": "License key (XXXX-XXXX-XXXX-XXXX)", "licBtn": "Verify", "licBuy": "Buy on Gumroad", "licChecking": "Verifying…", "licInvalid": "That key could not be verified. Check for typos and try again.", "licRefunded": "This key has been refunded or disabled and cannot be used.", "licNetErr": "Could not reach the verification server. Check your connection and try again.", "licOk": "Verified! Welcome aboard!", "tipDefault": "Tap ✏️ to set your motto", "labelEx": "Label name (e.g. Health)", "labelMgrTitle": "🏷️ Bulk Label Settings", "labelMgrDesc": "Enter a label name and pick the tasks to assign it to.", "apply": "Apply to Selected", "cancel": "Cancel", "saveBtn": "Save", "editTaskTitle": "✏️ Edit Task", "labelField": "Label", "savField": "Amount saved (optional)", "nameReq": "Give the task a name!", "taskUpdated": "Task updated!", "childAddTitle": "➕ Add Subtask", "childNamePh": "Subtask name", "childAdded": "Subtask added!", "childNameReq": "Give the subtask a name", "bulkNone": "No tasks selected!", "alchTitle": "🔮 Alchemy Cauldron", "alchDesc": "Convert items you don’t need!", "alchBtn": "Transmute", "alchPick": "Pick an item on both sides", "idEditorTitle": "👑 Identity & Goal", "idField": "Core identity (who you are)", "goalField": "Goal for this month", "tipsTitle": "✏️ Custom Mottos", "tipsDesc": "Shown in rotation.", "tipPh": "Enter a motto", "addTip": "＋ Add a motto", "saveSettings": "Save", "settingsSaved": "Settings saved!", "notifBody": "You haven’t logged today’s tasks yet!"}};
+function t(k){ return (UI[LANG] && UI[LANG][k]) || UI.ja[k] || k; }
+function iN(k){ const it = ITEMS[k]; return it ? (L() ? (it.ne || it.n) : it.n) : k; }
+function cN(c){ return L() ? (c.ne || c.name) : c.name; }
+function cD(c){ return L() ? (c.de || c.desc) : c.desc; }
+function sN(s){ return L() ? (s.ne || s.name) : s.name; }
+function tN(x){ return L() ? (x.ne || x.name) : x.name; }
+function dLbl(l){ return (!l || l === '未分類') ? t('unclassified') : l; }
+function goalText(){ return (!D.monthlyGoal || D.monthlyGoal === '未設定') ? t('goalUnset') : D.monthlyGoal; }
+function applyStaticTexts(){
+  document.documentElement.lang = LANG;
+  const set = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
+  set('nav0', t('navStatus')); set('nav1', t('navTasks')); set('nav2', t('navCompanions'));
+  set('ofLblD', t('ofToday')); set('ofLblM', t('ofMonth')); set('ofLblA', t('ofTotal'));
+  set('logTitle', t('logTitle'));
+  set('resetDayBtn', t('resetDay')); set('bkExpBtn', t('backup')); set('bkImpBtn', t('restoreFile')); set('bkPasteBtn', t('restoreText'));
+  set('resetAllBtn', t('resetAll')); set('langBtn', t('langBtn')); set('licBtn', t('licenseBtn'));
+}
+
 let D,selDate=tod(),selC=null,curStage=0,addStars=1,addPrio='mid',tipIdx=0,wanderPos={};
 let tutStep = 0;
 let currentWeather = 'sunny'; // 天気状態の保持
@@ -507,7 +546,7 @@ function fixD(){if(!D.tasks)D.tasks=[];if(!D.res)D.res={};if(!D.creatures)D.crea
 
 function isDecayMode(){return D.streak === 0 && D.history.length > 0;}
 
-function fmtDate(ds){const t=tod();if(ds===t)return'今日';const d=new Date(ds),y=new Date(t);y.setDate(y.getDate()-1);if(ds===y.toISOString().split('T')[0])return'昨日';return`${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`}
+function fmtDate(ds){const t=tod();if(ds===t)return L()?'Today':'今日';const d=new Date(ds),y=new Date(t);y.setDate(y.getDate()-1);if(ds===y.toISOString().split('T')[0])return L()?'Yesterday':'昨日';if(L())return`${d.getMonth()+1}/${d.getDate()} (${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]})`;return`${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`}
 function chgDate(o){const d=new Date(selDate);d.setDate(d.getDate()+o);const t=d.toISOString().split('T')[0];if(t<=tod()){selDate=t;render()}}
 function dayD(){if(!D.days[selDate])D.days[selDate]={};return D.days[selDate]}
 
@@ -535,16 +574,14 @@ function chgStage(o){
     currentWeather = rollWeather(); // ステージ移動時に天候ガチャ
     placeCreatures(); renderScene(); render();
     if(isBgmPlaying){
-        const bgmAudio = document.getElementById('bgmAudio');
         curBgmIdx = curStage % BGM_LIST.length;
-        bgmAudio.src = BGM_LIST[curBgmIdx];
-        bgmAudio.play();
+        playBgm(curBgmIdx);
     }
 }
 
 function getAllTips(){
     const custom = (D.customTips||[]).filter(t=>t.trim());
-    return custom.length > 0 ? custom : ['✏️を押して格言をセットしよう'];
+    return custom.length > 0 ? custom : [t('tipDefault')];
 }
 function getNextTip(){
     const all=getAllTips();
@@ -554,11 +591,11 @@ function getNextTip(){
 
 function checkInitSpawn(){
     if(Object.keys(D.creatures).length === 0){
-        let h = `<h2 style="font-size:20px;color:var(--grn);margin-bottom:12px">最初の相棒を選ぼう！</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">`;
+        let h = `<h2 style="font-size:20px;color:var(--grn);margin-bottom:12px">${t('pickFirst')}</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">`;
         CREATURES.slice(0,9).forEach(c => {
-            h += `<div class="c-card" onclick="pickInit('${c.id}')"><canvas id="cvInit_${c.id}" width="48" height="48" style="margin:0 auto"></canvas><div style="font-size:11px;font-weight:900;margin-top:4px">${c.name}</div></div>`;
+            h += `<div class="c-card" onclick="pickInit('${c.id}')"><canvas id="cvInit_${c.id}" width="48" height="48" style="margin:0 auto"></canvas><div style="font-size:11px;font-weight:900;margin-top:4px">${cN(c)}</div></div>`;
         });
-        h += `</div><p style="font-size:12px;color:var(--dim);margin-top:12px">※後でタスクをこなせば他のキャラも仲間にできるぜ！</p>`;
+        h += `</div><p style="font-size:12px;color:var(--dim);margin-top:12px">${t('pickNote')}</p>`;
         document.getElementById('mod').innerHTML = h;
         document.getElementById('modOv').classList.add('show');
         setTimeout(() => {
@@ -578,7 +615,7 @@ function pickInit(id){
     D.loginDays = 1;
     D.lastLoginDate = tod();
     save(); closeMod(); placeCreatures(); render();
-    toast('相棒が決まったぜ！');
+    toast(t('pickDone'));
     setTimeout(runTutorial, 500);
 }
 
@@ -607,14 +644,14 @@ function checkLoginBonus() {
 }
 
 function showLoginBonusModal(days, isKeyDay, bonusItem) {
-    let h = `<h2 style="font-size:22px;color:var(--grn);margin-bottom:8px;">🎁 ログインボーナス</h2>`;
-    h += `<p style="font-size:14px;color:var(--dim);margin-bottom:16px;">今日も来てくれてありがとう！<br><b style="color:var(--gold)">+50 XP</b> ゲットだぜ！</p>`;
+    let h = `<h2 style="font-size:22px;color:var(--grn);margin-bottom:8px;">${t('bonusTitle')}</h2>`;
+    h += `<p style="font-size:14px;color:var(--dim);margin-bottom:16px;">${t('bonusThanks')}<br><b style="color:var(--gold)">+50 XP</b> ${t('bonusXpLine')}</p>`;
     
     // アイテム獲得の表示
     if (isKeyDay) {
-        h += `<div style="font-size:32px;margin-bottom:8px;">🗝️</div><p style="font-size:15px;color:var(--gold);font-weight:900;margin-bottom:16px;">🎉 7日連続達成！<br>「宝箱の鍵」をゲット！</p>`;
+        h += `<div style="font-size:32px;margin-bottom:8px;">🗝️</div><p style="font-size:15px;color:var(--gold);font-weight:900;margin-bottom:16px;">${t('bonusKeyDay')}</p>`;
     } else if (bonusItem) {
-        h += `<div style="font-size:32px;margin-bottom:8px;">${ITEMS[bonusItem].e}</div><p style="font-size:15px;color:var(--grn);font-weight:900;margin-bottom:16px;">本日のオマケ素材：<br>「${ITEMS[bonusItem].n}」をゲット！</p>`;
+        h += `<div style="font-size:32px;margin-bottom:8px;">${ITEMS[bonusItem].e}</div><p style="font-size:15px;color:var(--grn);font-weight:900;margin-bottom:16px;">${t('bonusItem')}<br>${L() ? '"' : '「'}${iN(bonusItem)}${L() ? '"' : '」'}${L() ? '' : 'をゲット！'}</p>`;
     }
 
     h += `<div style="display:flex; justify-content:center; gap:6px; margin-bottom:16px;">`;
@@ -632,7 +669,7 @@ function showLoginBonusModal(days, isKeyDay, bonusItem) {
         </div>`;
     }
     h += `</div>`;
-    h += `<button class="modal-close" onclick="closeMod(); runTutorial();">受け取る</button>`;
+    h += `<button class="modal-close" onclick="closeMod(); runTutorial();">${t('claim')}</button>`;
 
     const m = document.getElementById('mod');
     m.innerHTML = h;
@@ -650,15 +687,15 @@ function runTutorial() {
         setTimeout(() => {
             const addArea = document.querySelector('.add-task');
             if(addArea) addArea.classList.add('tut-highlight');
-            banner.innerHTML = `「タスク名」を入力して追加してみよう！<br><button class="skip" onclick="skipTut()">スキップ</button>`;
+            banner.innerHTML = `${t('tut1')}<br><button class="skip" onclick="skipTut()">${t('skip')}</button>`;
             banner.classList.add('show');
         }, 300);
     } else if (D.tasks.length > 0 && tutStep === 1) {
         const firstTaskBtn = document.querySelector('.t-btn');
         if(firstTaskBtn) firstTaskBtn.classList.add('tut-highlight');
-        banner.innerHTML = `追加できたな！次はタスクをタップして完了させてみろ！<br><span style="font-size:11px;color:var(--gold-l)">（※XPとアイテムがもらえるぞ）</span><br><button class="skip" onclick="skipTut()">スキップ</button>`;
+        banner.innerHTML = `${t('tut2')}<br><span style="font-size:11px;color:var(--gold-l)">${t('tut2sub')}</span><br><button class="skip" onclick="skipTut()">${t('skip')}</button>`;
     } else if (tutStep === 2) {
-        banner.innerHTML = `ナイス！これでアイテムゲットだ。<br>ゼロの日を作らないのがコツだぜ！<br><button onclick="skipTut()">チュートリアル完了！</button>`;
+        banner.innerHTML = `${t('tut3')}<br><button onclick="skipTut()">${t('tutDone')}</button>`;
     }
 }
 function skipTut() {
@@ -668,29 +705,29 @@ function skipTut() {
 }
 
 function openLabelManager() {
-    let h = `<h2 style="font-size:20px;color:var(--grn);margin-bottom:8px;">🏷️ ラベル一括設定</h2>
-    <p style="font-size:12px;color:var(--dim);margin-bottom:12px;font-weight:700;">ラベル名を入力して、割り当てるタスクを選んでくれ！</p>
-    <input id="bulkLabelName" class="add-input" placeholder="ラベル名 (例: 副業)" style="width:100%; margin-bottom:12px; padding:10px; font-weight:900;">
+    let h = `<h2 style="font-size:20px;color:var(--grn);margin-bottom:8px;">${t('labelMgrTitle')}</h2>
+    <p style="font-size:12px;color:var(--dim);margin-bottom:12px;font-weight:700;">${t('labelMgrDesc')}</p>
+    <input id="bulkLabelName" class="add-input" placeholder="${t('labelEx')}" style="width:100%; margin-bottom:12px; padding:10px; font-weight:900;">
     <div style="text-align:left; max-height:220px; overflow-y:auto; border:1px solid var(--bdr); border-radius:8px; padding:10px; margin-bottom:16px; background:#fff;">`;
     D.tasks.forEach(t => {
         h += `<label style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed var(--bdr); cursor:pointer;">
             <input type="checkbox" class="bulk-task-chk" value="${t.id}" style="width:18px;height:18px;">
             <span style="font-size:14px; font-weight:700; color:var(--txt); flex:1;">${t.name}</span>
-            <span style="font-size:11px; color:var(--dim); font-weight:700;">(${t.label||'未分類'})</span>
+            <span style="font-size:11px; color:var(--dim); font-weight:700;">(${dLbl(t.label)})</span>
         </label>`;
     });
     h += `</div><div style="display:flex;gap:10px;justify-content:center;">
-        <button class="modal-close" onclick="applyBulkLabel()">まとめて適用</button>
-        <button class="modal-close" onclick="closeMod()" style="background:var(--bdr);color:var(--dim);box-shadow:none">キャンセル</button>
+        <button class="modal-close" onclick="applyBulkLabel()">${t('apply')}</button>
+        <button class="modal-close" onclick="closeMod()" style="background:var(--bdr);color:var(--dim);box-shadow:none">${t('cancel')}</button>
     </div>`;
     const m = document.getElementById('mod'); m.innerHTML = h;
     document.getElementById('modOv').classList.add('show');
 }
 function applyBulkLabel() {
-    const newLbl = document.getElementById('bulkLabelName').value.trim() || '未分類';
+    const newLbl = document.getElementById('bulkLabelName').value.trim() || '未分類'; // 内部値は日本語キーのまま保持し、表示時に変換する
     const chks = document.querySelectorAll('.bulk-task-chk:checked'); let count = 0;
     chks.forEach(chk => { const t = D.tasks.find(x => x.id === chk.value); if(t) { t.label = newLbl; count++; } });
-    if(count > 0) { save(); render(); toast(`${count}個のタスクを整理したぜ！`); } else { toast('タスクが選ばれてないぞ！'); }
+    if(count > 0) { save(); render(); toast(L() ? `Organized ${count} tasks!` : `${count}個のタスクを整理したぜ！`); } else { toast(t('bulkNone')); }
     closeMod();
 }
 
@@ -721,34 +758,34 @@ function editTask(id){
   const task=D.tasks.find(t=>t.id===id);if(!task)return;
   window._editStars=task.stars;
   const m=document.getElementById('mod');
-  m.innerHTML=`<h2 style="color:var(--grn);margin-bottom:16px;">✏️ タスク編集</h2>
+  m.innerHTML=`<h2 style="color:var(--grn);margin-bottom:16px;">${t('editTaskTitle')}</h2>
     <div style="text-align:left;">
       <div style="margin-bottom:10px;">
-        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">タスク名</div>
+        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">${t('taskName')}</div>
         <input id="etName" class="add-input" style="width:100%" value="${task.name.replace(/"/g,'&quot;')}">
       </div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">ラベル</div>
+        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">${t('labelField')}</div>
         <input id="etLabel" class="add-input" style="width:100%" value="${(task.label||'未分類').replace(/"/g,'&quot;')}">
       </div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">難易度</div>
+        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">${t('difficulty').replace(':','')}</div>
         <div class="star-sel no-select" id="etStarSel">${[1,2,3,4,5].map(s=>`<button class="star-btn ${s<=task.stars?'on':''}" onclick="setEditStars(${s})">${s}</button>`).join('')}</div>
       </div>
       <div style="margin-bottom:10px;">
-        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">優先度</div>
+        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">${t('priority').replace(':','')}</div>
         <select id="etPrio" class="add-input" style="width:100%">
-          <option value="high" ${(task.priority||'mid')==='high'?'selected':''}>🔴 高</option>
-          <option value="mid" ${(task.priority||'mid')==='mid'?'selected':''}>🟡 中</option>
-          <option value="low" ${(task.priority||'mid')==='low'?'selected':''}>🟢 低</option>
+          <option value="high" ${(task.priority||'mid')==='high'?'selected':''}>${t('prioHigh')}</option>
+          <option value="mid" ${(task.priority||'mid')==='mid'?'selected':''}>${t('prioMid')}</option>
+          <option value="low" ${(task.priority||'mid')==='low'?'selected':''}>${t('prioLow')}</option>
         </select>
       </div>
       <div style="margin-bottom:16px;">
-        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">節約額（任意）</div>
+        <div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px;">${t('savField')}</div>
         <input id="etSav" class="add-input" type="number" style="width:100%" value="${task.sav||''}">
       </div>
       <div style="display:flex;gap:10px;justify-content:center;">
-        <button class="modal-close" onclick="saveTaskEdit('${id}')">保存する</button>
+        <button class="modal-close" onclick="saveTaskEdit('${id}')">${t('saveBtn')}</button>
         <button class="modal-close" onclick="closeMod()" style="background:var(--bdr);color:var(--dim);box-shadow:none">キャンセル</button>
       </div>
     </div>`;
@@ -761,13 +798,13 @@ function setEditStars(s){
 function saveTaskEdit(id){
   const task=D.tasks.find(t=>t.id===id);if(!task)return;
   const name=document.getElementById('etName').value.trim();
-  if(!name){toast('タスク名を入力してね！');return;}
+  if(!name){toast(t('nameReq'));return;}
   task.name=name;
   task.label=document.getElementById('etLabel').value.trim()||'未分類';
   task.stars=window._editStars||task.stars;
   task.sav=parseInt(document.getElementById('etSav').value)||0;
   task.priority=document.getElementById('etPrio').value||'mid';
-  save();closeMod();render();toast('タスクを更新したぜ！');
+  save();closeMod();render();toast(t('taskUpdated'));
 }
 
 function modTask(id,act){
@@ -801,7 +838,7 @@ function modTask(id,act){
         if(D.streak>D.maxStreak)D.maxStreak=D.streak;
       }
     }
-    if(wasDecay&&!isDecayMode()){toast('🌱 世界に生命力が戻った！');renderScene();updateCreatureDOM();}
+    if(wasDecay&&!isDecayMode()){toast(t('revived'));renderScene();updateCreatureDOM();}
     if(D.streak>=3)xpD=Math.floor(xpD*1.2);
 
     // ── コンボボーナス（完了処理に干渉しない独立計算） ──
@@ -833,7 +870,7 @@ function modTask(id,act){
           const prew=STAR_REWARDS[parent.stars]||STAR_REWARDS[1];
           parentXp=prew.xp;
           D.history.unshift({id:parent.id,name:'🌟 '+parent.name,xp:prew.xp,sav:0,date:selDate,time:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),items:'🌟'});
-          setTimeout(()=>toast('🌟 全子タスク達成！ +'+prew.xp+' XP'),700);
+          setTimeout(()=>toast((L()?'🌟 All subtasks done! +':'🌟 全子タスク達成！ +')+prew.xp+' XP'),700);
         }
       }
     }
@@ -850,66 +887,35 @@ function modTask(id,act){
 function pickItems(s,seed){const r=STAR_REWARDS[s]||STAR_REWARDS[1];const res=[];const p=[...r.items];for(let i=0;i<r.count;i++){res.push(p[((seed||1)*7+i*13)%p.length]);}return res;}
 
 function doGacha(type){
-  let gResult=null;
   if(type==='chest'){
-    if((D.res.key||0)<1){toast('🗝️ 宝箱の鍵が足りない！');return;} D.res.key--;
+    if((D.res.key||0)<1){toast(t('lackKey'));return;} D.res.key--;
     const r=Math.random();
-    if(r<0.05&&!D.creatures['mimic']){ gResult=_gachaCreature('mimic'); }
+    if(r<0.05 && !D.creatures['mimic']){ getGachaCreature('mimic'); }
     else if(r<0.25){
       const pool=CREATURES.filter(c=>!c.hidden&&c.tier<=2&&!D.creatures[c.id]);
-      if(pool.length>0){ gResult=_gachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
-      else{ gResult=_gachaItems(['gem','cake','wine'],2); }
-    }else{ gResult=_gachaItems(['gold','gem','steak','apple','cheese'],3); }
+      if(pool.length>0) { getGachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
+      else { giveItems(['gem','cake','wine'], 2); toast(t('chestRare')); }
+    }else{ giveItems(['gold','gem','steak','apple','cheese'], 3); toast(t('chestLoot')); }
   }else if(type==='summon'){
-    if((D.res.grimoire||0)<1){toast('📜 魔導書が足りない！');return;} D.res.grimoire--;
+    if((D.res.grimoire||0)<1){toast(t('lackGrim'));return;} D.res.grimoire--;
     const r=Math.random();
     if(r<0.05){
-      const ultra=['bahamut','leviathan','giant'].filter(id=>!D.creatures[id]);
-      if(ultra.length>0){ gResult=_gachaCreature(ultra[Math.floor(Math.random()*ultra.length)]); }
-      else{ gResult=_gachaItems(['gem','gold','wine'],5); }
+      const ultra = ['bahamut','leviathan','giant'].filter(id=>!D.creatures[id]);
+      if(ultra.length>0) getGachaCreature(ultra[Math.floor(Math.random()*ultra.length)]);
+      else { giveItems(['gem','gold','wine'], 5); toast(t('summonRare')); }
     }else if(r<0.80){
       const pool=CREATURES.filter(c=>!c.hidden&&c.tier>=3&&!D.creatures[c.id]);
-      if(pool.length>0){ gResult=_gachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
-      else if(!D.creatures['elf']){ gResult=_gachaCreature('elf'); }
-      else{ gResult=_gachaItems(['gem','gold','steak'],5); }
-    }else{ gResult=_gachaItems(['wine','steak','cake'],2); }
+      if(pool.length>0) { getGachaCreature(pool[Math.floor(Math.random()*pool.length)].id); }
+      else if(!D.creatures['elf']){ getGachaCreature('elf'); }
+      else { giveItems(['gem','gold','steak'], 5); toast(t('summonRare')); }
+    }else{ giveItems(['wine','steak','cake'], 2); toast(t('summonLoot')); }
   }
   save();render();
-  if(gResult) showGachaResult(gResult,type);
-}
-function _gachaCreature(id){
-  const c=CREATURES.find(x=>x.id===id);
-  D.creatures[id]={lv:1,aff:0};D.cStages[id]=STAGES[curStage].id;placeCreatures();
-  return {type:'creature',creature:c};
-}
-function _gachaItems(arr,count){
-  const gained=[];
-  arr.forEach(i=>{
-    if(i==='gold'){D.res.gold=(D.res.gold||0)+5*count;gained.push({emoji:'💰',name:'ゴールド',count:5*count});}
-    else{D.res[i]=(D.res[i]||0)+count;gained.push({emoji:ITEMS[i]?.e||'📦',name:ITEMS[i]?.n||i,count});}
-  });
-  return {type:'items',items:gained};
-}
-function showGachaResult(result,source){
-  const m=document.getElementById('mod');
-  const srcLabel={chest:'🗝️ 宝箱',summon:'📜 召喚陣'}[source]||'ガチャ';
-  if(result.type==='creature'){
-    const c=result.creature;
-    m.innerHTML=`<div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:8px">${srcLabel}</div><div><canvas id="cvUnlock" width="144" height="144" style="image-rendering:pixelated;display:block;margin:0 auto;border-radius:12px;background:rgba(0,0,0,0.04);padding:8px"></canvas></div><h2 style="color:var(--grn);margin-top:10px">${c.name}が仲間になった！</h2><p>${c.desc}</p><button class="modal-close" onclick="closeMod()">やったぜ！</button>`;
-    document.getElementById('modOv').classList.add('show');
-    const cv=document.getElementById('cvUnlock');if(cv)drawPx(cv,c,144,1);
-    sparkle();sparkle();
-  }else{
-    const rows=result.items.map(it=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card2);border:1px solid var(--bdr);border-radius:10px;margin-bottom:8px"><div style="font-size:32px;line-height:1">${it.emoji}</div><div style="text-align:left"><div style="font-size:15px;font-weight:900;color:var(--txt)">${it.name}</div><div style="font-size:13px;font-weight:900;color:var(--gold)">× ${it.count} 個ゲット！</div></div></div>`).join('');
-    m.innerHTML=`<div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px">${srcLabel}</div><div style="font-size:36px;margin-bottom:4px">🎁</div><h2 style="color:var(--grn);margin-bottom:14px">お宝ゲット！</h2><div style="text-align:left;max-height:300px;overflow-y:auto">${rows}</div><button class="modal-close" onclick="closeMod()" style="margin-top:14px">ありがとう！</button>`;
-    document.getElementById('modOv').classList.add('show');
-    sparkle();
-  }
 }
 function getGachaCreature(id){const c=CREATURES.find(x=>x.id===id);D.creatures[id]={lv:1,aff:0};D.cStages[id]=STAGES[curStage].id;showUnlock(c);placeCreatures();}
-function giveItems(arr,count){arr.forEach(i=>{if(i==='gold'){D.res.gold=(D.res.gold||0)+5*count;}else{D.res[i]=(D.res[i]||0)+count;}});}
-function buyC(id){const c=CREATURES.find(x=>x.id===id);if(!c||D.creatures[id])return;for(const r in c.cost)if((D.res[r]||0)<c.cost[r]){toast('素材が足りない！');return;}for(const r in c.cost)D.res[r]-=c.cost[r];D.creatures[id]={lv:1,aff:0};D.cStages[id]=STAGES[curStage].id;save();showUnlock(c);placeCreatures();render();}
-function feedC(id,food){const c=CREATURES.find(x=>x.id===id);if(!c)return;const cd=D.creatures[id];if(!cd)return;if((D.res[food]||0)<1){toast('足りない！');return;}D.res[food]--;localStorage.setItem('uf-last-feed',tod());const gain=(c.affPer||5)*(food===c.fav?2:1);cd.aff+=gain;const needed=cd.lv*20;if(cd.aff>=needed&&cd.lv<c.maxLv){cd.lv++;cd.aff=0;toast(`${c.name}がLv${cd.lv}に！🎉`);sparkle();}else toast(`${c.name}に${ITEMS[food]?.e||food}をあげた`);save();render();if(document.getElementById('modOv').classList.contains('show')&&document.getElementById('mod').dataset.cid===id)showCreaturePopup(id);}
+function giveItems(arr, count){arr.forEach(i=>{if(i==='gold'){D.res.gold=(D.res.gold||0)+5*count;}else{D.res[i]=(D.res[i]||0)+count;}});}
+function buyC(id){const c=CREATURES.find(x=>x.id===id);if(!c||D.creatures[id])return;for(const r in c.cost)if((D.res[r]||0)<c.cost[r]){toast(t('lackMat'));return;}for(const r in c.cost)D.res[r]-=c.cost[r];D.creatures[id]={lv:1,aff:0};D.cStages[id]=STAGES[curStage].id;save();showUnlock(c);placeCreatures();render();}
+function feedC(id,food){const c=CREATURES.find(x=>x.id===id);if(!c)return;const cd=D.creatures[id];if(!cd)return;if((D.res[food]||0)<1){toast(t('lack'));return;}D.res[food]--;localStorage.setItem('uf-last-feed',tod());const gain=(c.affPer||5)*(food===c.fav?2:1);cd.aff+=gain;const needed=cd.lv*20;if(cd.aff>=needed&&cd.lv<c.maxLv){cd.lv++;cd.aff=0;toast(L() ? `${cN(c)} reached Lv.${cd.lv}! 🎉` : `${c.name}がLv${cd.lv}に！🎉`);sparkle();}else toast(L() ? `Fed ${cN(c)} ${ITEMS[food]?.e||food}` : `${c.name}に${ITEMS[food]?.e||food}をあげた`);save();render();if(document.getElementById('modOv').classList.contains('show')&&document.getElementById('mod').dataset.cid===id)showCreaturePopup(id);}
 
 // === クリーチャーの配置を「none」にできるように変更！ ===
 function assignStage(id,stg){
@@ -925,8 +931,8 @@ function openAlchemy() {
     const m = document.getElementById('mod');
     m.style.maxWidth = '500px';
     
-    let h = `<h2 style="font-size:20px;color:var(--grn);margin-bottom:8px;">🔮 錬金釜</h2>
-    <p style="font-size:12px;color:var(--dim);margin-bottom:12px;font-weight:700;">不要なアイテムを変換するぜ！</p>
+    let h = `<h2 style="font-size:20px;color:var(--grn);margin-bottom:8px;">${t('alchTitle')}</h2>
+    <p style="font-size:12px;color:var(--dim);margin-bottom:12px;font-weight:700;">${t('alchDesc')}</p>
     <div style="font-size:11px;font-weight:900;color:var(--dim);margin-bottom:12px;text-align:center;">★1: 食料 ／ ★★2: レア素材</div>
     
     <div style="text-align:left; margin-bottom: 12px;">
@@ -939,10 +945,10 @@ function openAlchemy() {
         <div id="alchDst" class="alch-grid"></div>
     </div>
     
-    <div id="alchRate" style="margin:16px 0; padding:10px; font-size:14px; font-weight:900; color:var(--gold); line-height:1.5; background:var(--card2); border:1px solid var(--bdr); border-radius:8px;">アイテムを両方選んでくれ</div>
+    <div id="alchRate" style="margin:16px 0; padding:10px; font-size:14px; font-weight:900; color:var(--gold); line-height:1.5; background:var(--card2); border:1px solid var(--bdr); border-radius:8px;">${t('alchPick')}</div>
     
     <div style="display:flex;gap:10px;justify-content:center;">
-        <button id="alchBtn" class="modal-close" onclick="doAlchemy()" disabled style="background:var(--bdr);color:var(--dim);">錬金する</button>
+        <button id="alchBtn" class="modal-close" onclick="doAlchemy()" disabled style="background:var(--bdr);color:var(--dim);">${t('alchBtn')}</button>
         <button class="modal-close" onclick="closeMod()" style="background:var(--card);color:var(--dim);border:1px solid var(--bdr);box-shadow:none">閉じる</button>
     </div>`;
     
@@ -1024,25 +1030,25 @@ function showCreaturePopup(id){
     const cd=D.creatures[id];const need=cd.lv*20;const ap=Math.min(cd.aff/need*100,100);const curStg=D.cStages[id]||'meadow';const curDeco=D.cDecos[id]!==undefined?D.cDecos[id]:cd.lv;
     
     // ★ セレクトボックスに「配置しない」を追加！
-    let h=`<div class="cpop-header"><canvas id="cvPop" width="96" height="96"></canvas><div><div class="cpop-name">${c.name} ${DECOS[Object.keys(DECOS).filter(k=>curDeco>=parseInt(k)&&DECOS[k]).pop()]||''}</div><div class="cpop-desc">${c.desc}</div><div class="cpop-lv">Lv.${cd.lv}/${c.maxLv} — 好物: ${ITEMS[c.fav]?.e||''}${ITEMS[c.fav]?.n||c.fav}</div></div></div><div style="font-size:12px;color:var(--dim);text-align:left;font-weight:700">なつき度 ${cd.aff}/${need}</div><div class="aff-bar"><div class="aff-fill" style="width:${ap}%"></div></div><div class="cpop-section"><div class="cpop-section-title">🍽 エサをあげる</div><div class="cpop-feed-grid">`;
-    let hf=false;for(const k in D.res){if(D.res[k]>0&&ITEMS[k]){hf=true;h+=`<button class="cpop-feed-btn" onclick="feedC('${id}','${k}')">${ITEMS[k].e} ${D.res[k]}${k===c.fav?'<span class="fav-mark">★好物</span>':''}</button>`;}}
-    if(!hf)h+=`<div style="font-size:12px;color:var(--dim);font-weight:700">エサがない…タスクを完了して集めよう！</div>`;
+    let h=`<div class="cpop-header"><canvas id="cvPop" width="96" height="96"></canvas><div><div class="cpop-name">${cN(c)} ${DECOS[Object.keys(DECOS).filter(k=>curDeco>=parseInt(k)&&DECOS[k]).pop()]||''}</div><div class="cpop-desc">${cD(c)}</div><div class="cpop-lv">Lv.${cd.lv}/${c.maxLv} — ${t('fav')}: ${ITEMS[c.fav]?.e||''}${iN(c.fav)}</div></div></div><div style="font-size:12px;color:var(--dim);text-align:left;font-weight:700">${t('affection')} ${cd.aff}/${need}</div><div class="aff-bar"><div class="aff-fill" style="width:${ap}%"></div></div><div class="cpop-section"><div class="cpop-section-title">${t('feedSection')}</div><div class="cpop-feed-grid">`;
+    let hf=false;for(const k in D.res){if(D.res[k]>0&&ITEMS[k]){hf=true;h+=`<button class="cpop-feed-btn" onclick="feedC('${id}','${k}')">${ITEMS[k].e} ${D.res[k]}${k===c.fav?`<span class="fav-mark">★${t('fav')}</span>`:''}</button>`;}}
+    if(!hf)h+=`<div style="font-size:12px;color:var(--dim);font-weight:700">${t('noFood')}</div>`;
     
-    h+=`</div></div><div class="cpop-section"><div class="cpop-section-title">📍 配置ステージ</div><div class="cpop-stage-sel"><select onchange="assignStage('${id}',this.value);showCreaturePopup('${id}')">
-    <option value="none" ${curStg==='none'?'selected':''}>ー (配置しない)</option>
-    ${STAGES.map(s=>`<option value="${s.id}" ${curStg===s.id?'selected':''}>${s.name}</option>`).join('')}
-    </select></div></div><div class="cpop-section"><div class="cpop-section-title">✨ 装飾</div><div class="deco-sel">`;
+    h+=`</div></div><div class="cpop-section"><div class="cpop-section-title">${t('stageSection')}</div><div class="cpop-stage-sel"><select onchange="assignStage('${id}',this.value);showCreaturePopup('${id}')">
+    <option value="none" ${curStg==='none'?'selected':''}>${t('noPlace')}</option>
+    ${STAGES.map(s=>`<option value="${s.id}" ${curStg===s.id?'selected':''}>${sN(s)}</option>`).join('')}
+    </select></div></div><div class="cpop-section"><div class="cpop-section-title">${t('decoSection')}</div><div class="deco-sel">`;
     for(const dlv in DECO_NAMES){const ln=parseInt(dlv);const ul=cd.lv>=ln;const ca=D.cDecos[id]!==undefined?D.cDecos[id]:(Object.keys(DECOS).map(Number).filter(k=>cd.lv>=k).pop()||1);h+=`<button class="deco-btn ${ul?'':'locked'} ${ca===ln?'on':''}" ${ul?`onclick="setDeco('${id}',${ln})"`:'disabled'}>${DECOS[dlv]||'—'}</button>`;}
-    h+=`</div></div><button class="modal-close" onclick="closeMod()" style="margin-top:16px">閉じる</button>`;
+    h+=`</div></div><button class="modal-close" onclick="closeMod()" style="margin-top:16px">${t('close')}</button>`;
     m.innerHTML=h;document.getElementById('modOv').classList.add('show');const cv=document.getElementById('cvPop');if(cv)drawPx(cv,c,96,cd.lv,curDeco);
   }else{
       let canBuy=false; let costHtml='';
-      if(c.hidden){ costHtml = `<div class="cpop-cost-item" style="color:var(--dim)">このモンスターはガチャ（宝箱/召喚陣）でのみ出現します。</div>`; } 
+      if(c.hidden){ costHtml = `<div class="cpop-cost-item" style="color:var(--dim)">${t('gachaOnly')}</div>`; } 
       else {
           canBuy=Object.entries(c.cost).every(([r,v])=>(D.res[r]||0)>=v);
-          for(const[r,v]of Object.entries(c.cost)){const hv=D.res[r]||0;costHtml+=`<div class="cpop-cost-item">${ITEMS[r]?.e||'💰'} ${ITEMS[r]?.n||r} ×${v} <span class="${hv>=v?'has':'lack'}">（所持: ${hv}）</span></div>`;}
+          for(const[r,v]of Object.entries(c.cost)){const hv=D.res[r]||0;costHtml+=`<div class="cpop-cost-item">${ITEMS[r]?.e||'💰'} ${iN(r)} ×${v} <span class="${hv>=v?'has':'lack'}">${L() ? `(Owned: ${hv})` : `（所持: ${hv}）`}</span></div>`;}
       }
-      let h=`<div class="cpop-header"><canvas id="cvPop" width="96" height="96" style="opacity:0.5;filter:grayscale(0.4)"></canvas><div><div class="cpop-name">${c.hidden?'???':c.name}</div><div class="cpop-desc">${c.hidden?'正体不明のモンスター。':c.desc}</div><div class="cpop-lv" style="color:var(--dim)">${tierL(c.tier)} ${!c.hidden?`— 好物: ${ITEMS[c.fav]?.e||''}${ITEMS[c.fav]?.n||c.fav}`:''}</div></div></div><div class="cpop-section"><div class="cpop-section-title">🤝 入手方法</div><div class="cpop-cost">${costHtml}</div></div>${!c.hidden ? (canBuy?`<button class="cpop-buy-btn" style="background:linear-gradient(180deg,var(--grn),#2e6a20);color:#fff" onclick="buyC('${c.id}')">🤝 手なづける！</button>`:`<button class="cpop-buy-btn" style="background:var(--bdr);color:var(--dim)" disabled>素材不足</button>`) : ''}<button class="modal-close" onclick="closeMod()" style="margin-top:16px">閉じる</button>`;
+      let h=`<div class="cpop-header"><canvas id="cvPop" width="96" height="96" style="opacity:0.5;filter:grayscale(0.4)"></canvas><div><div class="cpop-name">${c.hidden?'???':cN(c)}</div><div class="cpop-desc">${c.hidden?t('hiddenDesc'):cD(c)}</div><div class="cpop-lv" style="color:var(--dim)">${tierL(c.tier)} ${!c.hidden?`— ${t('fav')}: ${ITEMS[c.fav]?.e||''}${iN(c.fav)}`:''}</div></div></div><div class="cpop-section"><div class="cpop-section-title">${t('howToGet')}</div><div class="cpop-cost">${costHtml}</div></div>${!c.hidden ? (canBuy?`<button class="cpop-buy-btn" style="background:linear-gradient(180deg,var(--grn),#2e6a20);color:#fff" onclick="buyC('${c.id}')">${t('tameIt')}</button>`:`<button class="cpop-buy-btn" style="background:var(--bdr);color:var(--dim)" disabled>${t('notEnough')}</button>`) : ''}<button class="modal-close" onclick="closeMod()" style="margin-top:16px">閉じる</button>`;
       m.innerHTML=h;document.getElementById('modOv').classList.add('show');
       const cv=document.getElementById('cvPop');
       if(cv){if(c.hidden){const ctx=cv.getContext('2d');ctx.fillStyle='#ddd';ctx.font='900 48px sans-serif';ctx.textAlign='center';ctx.fillText('?',48,68);}else{ drawPx(cv,c,96,0); }}
@@ -1294,7 +1300,7 @@ function renderScene(){
       wIcon = '🌙'; // 夜で晴れてたら月に変更！
   }
   document.getElementById('scTime').innerHTML = decay ? '' : wIcon; 
-  document.getElementById('stgName').textContent = STAGES[curStage].name;
+  document.getElementById('stgName').textContent = sN(STAGES[curStage]);
   
   document.querySelectorAll('.stage-fx').forEach(e=>e.remove()); const sc = document.getElementById('scene');
   if (stg === 'forest') {
@@ -1429,7 +1435,7 @@ function chatterCreatures() {
     let msg = ""; const dd = dayD(); const tasks = D.tasks;
     
     if(tasks.length === 0) { 
-        msg = "タスクを追加しようぜ！"; 
+        msg = t('chatterAdd'); 
     } else {
         const uncompleted = tasks.filter(t => (dd[t.id] || 0) === 0);
         let longIgnored = null;
@@ -1442,19 +1448,28 @@ function chatterCreatures() {
             if(doneCount === 0) { longIgnored = t; break; }
         }
         
-        if(uncompleted.length === 0) { 
-            const msgs = ["今日のタスク完璧だな！", "最高の1日だぜ！", "継続は力なり、だな！", "明日もこの調子でいこうぜ！", "今日も1440分を使い切ったな！", "世界が平和になったぜ！"]; 
-            msg = msgs[Math.floor(Math.random()*msgs.length)]; 
-        } 
+        if(uncompleted.length === 0) {
+            const msgs = L() ? ["Every task crushed today!", "What a day! Absolutely nailed it!", "Consistency is power, remember that!", "Let’s ride this momentum tomorrow!", "You spent all 1440 minutes like a champ!", "Peace has returned to the farm!"] : ["今日のタスク完璧だな！", "最高の1日だぜ！", "継続は力なり、だな！", "明日もこの調子でいこうぜ！", "今日も1440分を使い切ったな！", "世界が平和になったぜ！"];
+            msg = msgs[Math.floor(Math.random()*msgs.length)];
+        }
         else if (longIgnored && Math.random() < 0.4) { 
-            msg = `最近「${longIgnored.name}」やってないな？`; 
+            msg = L() ? `Haven’t seen you do "${longIgnored.name}" lately, y’know?` : `最近「${longIgnored.name}」やってないな？`;
         } 
         else {
             const t = uncompleted[Math.floor(Math.random() * uncompleted.length)];
-            const msgs = [
-                `「${t.name}」、とりあえず2分だけでもやらないか？`, 
-                `「${t.name}」、やる気が出ないなら5秒ルールだ！ 5, 4...`, 
-                `「${t.name}」、ハードルを極限まで下げてやってみよう！`, 
+            const msgs = L() ? [
+                `How about just 2 minutes on "${t.name}"?`,
+                `No motivation for "${t.name}"? Five-second rule! 5, 4...`,
+                `Drop the bar to the floor and just start "${t.name}"!`,
+                `Ship "${t.name}" at 60%! Starting beats perfect planning, every time!`,
+                `Even 1% on "${t.name}" counts. Just don’t make it a zero day!`,
+                `Tried If-Then planning? "After X, I do ${t.name}" — works like magic.`,
+                `Perfectionism is the enemy! Just lay a hand on "${t.name}"!`,
+                `A day holds 1440 minutes. Invest a few in "${t.name}"!`
+            ] : [
+                `「${t.name}」、とりあえず2分だけでもやらないか？`,
+                `「${t.name}」、やる気が出ないなら5秒ルールだ！ 5, 4...`,
+                `「${t.name}」、ハードルを極限まで下げてやってみよう！`,
                 `「${t.name}」、60点で見切り発車しろ！行動を止めないことが最優先だぜ！`,
                 `「${t.name}」、1%だけでも進めようぜ！ゼロの日を作らないのが大事だ。`,
                 `何かのついでに「${t.name}」をやる If-Thenプランニングはどうだ？`,
@@ -1543,9 +1558,9 @@ function checkWeeklyReview() {
     const possible = D.tasks.length * 7;
     const rate = possible > 0 ? achieved / possible : 0;
     let msg;
-    if (rate >= 0.8)      msg = `先週は${achieved}個達成！最高だぞ！`;
-    else if (rate >= 0.5) msg = `先週${achieved}個達成。まあまあだな、今週も続けよう`;
-    else                  msg = `先週${achieved}個しかできなかったな…今週リベンジだ！`;
+    if (rate >= 0.8)      msg = L() ? `${achieved} tasks done last week! Outstanding!` : `先週は${achieved}個達成！最高だぞ！`;
+    else if (rate >= 0.5) msg = L() ? `${achieved} done last week. Not bad — keep it rolling this week.` : `先週${achieved}個達成。まあまあだな、今週も続けよう`;
+    else                  msg = L() ? `Only ${achieved} last week… time for a comeback!` : `先週${achieved}個しかできなかったな…今週リベンジだ！`;
 
     const target = creatures[0];
     showBubble(target, msg, 10000);
@@ -1553,29 +1568,29 @@ function checkWeeklyReview() {
 
 function render(){
   const ti=getT(D.xp||0),ni=getN(D.xp||0),pct=ni?((D.xp-ti.req)/(ni.req-ti.req))*100:100;
-  document.getElementById('sLv').textContent='Lv.'+ti.lv;document.getElementById('sTi').textContent=ti.name;document.getElementById('sTi').style.color=ti.lv>=7?'var(--gold)':'';
+  document.getElementById('sLv').textContent='Lv.'+ti.lv;document.getElementById('sTi').textContent=tN(ti);document.getElementById('sTi').style.color=ti.lv>=7?'var(--gold)':'';
   document.getElementById('sXp').textContent=(D.xp||0)+' XP';document.getElementById('xpF').style.width=Math.min(pct,100)+'%';
-  document.getElementById('sCurRankL').textContent=ti.name;
-  document.getElementById('sNxtRankL').textContent=ni?'→ '+ni.name:'👑 MAX';
-  document.getElementById('sNxt').textContent=ni?`あと ${ni.req-(D.xp||0)} XPで次のランク！`:'最高ランク到達！おめでとう！';
+  document.getElementById('sCurRankL').textContent=tN(ti);
+  document.getElementById('sNxtRankL').textContent=ni?'→ '+tN(ni):'👑 MAX';
+  document.getElementById('sNxt').textContent=ni?(L()?`${ni.req-(D.xp||0)} XP to the next rank!`:`あと ${ni.req-(D.xp||0)} XPで次のランク！`):(L()?'Max rank reached! Congrats!':'最高ランク到達！おめでとう！');
   // ミニXPバー（タスク画面）
   const mF=document.getElementById('mXpF');
-  if(mF){mF.style.width=Math.min(pct,100)+'%';document.getElementById('mXpRank').textContent='Lv.'+ti.lv+' '+ti.name;document.getElementById('mXpVal').textContent=(D.xp||0)+' XP';document.getElementById('mXpNxt').textContent=ni?'あと '+(ni.req-(D.xp||0))+' XPで → '+ni.name:'👑 最高ランク到達！';}
-  if(isDecayMode()){ document.getElementById('sStrk').innerHTML=`<span style="color:var(--red);font-weight:900">⚠️ 世界が荒廃中（タスク実行で復活！）</span>`; }
-  else { document.getElementById('sStrk').innerHTML=D.streak>0?`<span style="color:var(--red)">🔥</span> ${D.streak}日連続${D.streak>=3?' (XP+20%!)':''}`:''; }
+  if(mF){mF.style.width=Math.min(pct,100)+'%';document.getElementById('mXpRank').textContent='Lv.'+ti.lv+' '+tN(ti);document.getElementById('mXpVal').textContent=(D.xp||0)+' XP';document.getElementById('mXpNxt').textContent=ni?(L()?(ni.req-(D.xp||0))+' XP to → '+tN(ni):'あと '+(ni.req-(D.xp||0))+' XPで → '+tN(ni)):(L()?'👑 Max rank!':'👑 最高ランク到達！');}
+  if(isDecayMode()){ document.getElementById('sStrk').innerHTML=`<span style="color:var(--red);font-weight:900">${t('decayWarn')}</span>`; }
+  else { document.getElementById('sStrk').innerHTML=D.streak>0?`<span style="color:var(--red)">🔥</span> ${L()?D.streak+'-day streak':D.streak+'日連続'}${D.streak>=3?' (XP+20%!)':''}`:''; }
   
   let rh='';for(const k in ITEMS){if((D.res[k]||0)>0)rh+=`<div class="res-item">${ITEMS[k].e}${D.res[k]}</div>`;}
   if((D.res.gold||0)>0)rh+=`<div class="res-item">💰${D.res.gold}</div>`;
   // 所持アイテムは仲間タブのresBarに表示
-  document.getElementById('resBar').innerHTML=rh||'<div style="font-size:12px;color:var(--dim);font-weight:700">タスクを完了してアイテムを集めよう</div>';
+  document.getElementById('resBar').innerHTML=rh||`<div style="font-size:12px;color:var(--dim);font-weight:700">${t('resEmpty')}</div>`;
   
   const sv=calcSav();document.getElementById('oD').textContent='¥'+sv.td.toLocaleString();document.getElementById('oM').textContent='¥'+sv.mo.toLocaleString();document.getElementById('oA').textContent='¥'+sv.al.toLocaleString();
   const isT=selDate===tod();document.getElementById('dM').textContent=fmtDate(selDate);document.getElementById('dS').textContent=selDate;document.getElementById('dN').disabled=isT;
-  document.getElementById('pastI').innerHTML=!isT?`<div class="past-bar"><span class="past-badge">📅 過去編集中</span><button class="btn-today" onclick="selDate=tod();render()">今日に戻る</button></div>`:'';
+  document.getElementById('pastI').innerHTML=!isT?`<div class="past-bar"><span class="past-badge">${t('pastEdit')}</span><button class="btn-today" onclick="selDate=tod();render()">${t('backToday')}</button></div>`:'';
   
   // バナーテキストの更新
   document.getElementById('bId').textContent = D.identity || 'UNCHAINED';
-  document.getElementById('bGoal').textContent = `🎯 目標: ${D.monthlyGoal || '未設定'}`;
+  document.getElementById('bGoal').textContent = `🎯 ${t('goal')}: ${goalText()}`;
   document.getElementById('bTip').textContent = `💡 ${getNextTip()}`;
 
   renderTasks();renderCP();renderLog();renderStats();
@@ -1586,21 +1601,21 @@ function renderTasks(){
   const prioIco={high:'🔴',mid:'🟡',low:'🟢'};
   const prioOrd={high:0,mid:1,low:2};
   const rootTasks=D.tasks.filter(t=>!t.parentId);
-  if(!rootTasks.length){ h='<div style="text-align:center;padding:24px;color:var(--dim);font-size:14px;line-height:1.6;font-weight:700">まだタスクがないよ。<br>下の「タスク追加」から自分の習慣を登録しよう！</div>'; }
+  if(!rootTasks.length){ h=`<div style="text-align:center;padding:24px;color:var(--dim);font-size:14px;line-height:1.6;font-weight:700">${t('noTasks')}</div>`; }
   else {
-      h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:11px;color:var(--dim);font-weight:700">タップで完了 ／ −で取り消し</div><button class="bk-btn no-select" onclick="openLabelManager()">🏷️ ラベル一括管理</button></div>';
+      h=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:11px;color:var(--dim);font-weight:700">${t('taskHint')}</div><button class="bk-btn no-select" onclick="openLabelManager()">${t('labelMgr')}</button></div>`;
       const grouped={}; rootTasks.forEach(t=>{const l=t.label||'未分類';if(!grouped[l])grouped[l]=[];grouped[l].push(t);});
       for(const label in grouped){
           const sorted=[...grouped[label]].sort((a,b)=>(prioOrd[a.priority||'mid'])-(prioOrd[b.priority||'mid']));
           const rootCount=sorted.length;
-          h+=`<details class="label-group" open><summary class="label-title no-select">${label} (${rootCount})</summary><div class="label-content">`;
+          h+=`<details class="label-group" open><summary class="label-title no-select">${dLbl(label)} (${rootCount})</summary><div class="label-content">`;
           sorted.forEach(t=>{
               const cnt=dd[t.id]||0;const done=cnt>0;const chk=cnt>1?'×'+cnt:cnt===1?'✓':'';
               const rew=STAR_REWARDS[t.stars]||STAR_REWARDS[1];
               const rs=rew.items.slice(0,rew.count).map(i=>ITEMS[i]?.e||'').join('')+(rew.gold?'💰':'');
               const pi=prioIco[t.priority||'mid'];
               const children=D.tasks.filter(c=>c.parentId===t.id);
-              h+=`<div class="t-row"><button class="t-btn no-select ${done?'done':''}" onclick="modTask('${t.id}','add')"><div class="t-chk">${chk}</div><div class="t-body"><div class="t-stars">${pi} ${'★'.repeat(t.stars)}</div><div class="t-name">${t.name}${t.sav?` (¥${t.sav})`:''}</div><div class="t-rew">${done?'+'+rew.xp*cnt+' XP':rs}</div></div></button>${cnt>0?`<button class="minus-btn no-select" onclick="modTask('${t.id}','remove')">−</button>`:''}<button class="minus-btn no-select" onclick="editTask('${t.id}')" style="font-size:14px" title="編集">✏️</button><button class="minus-btn no-select" onclick="addChildTask('${t.id}')" style="font-size:14px" title="子タスク追加">➕</button><button class="minus-btn no-select" onclick="if(confirm('削除？'))rmTask('${t.id}')" style="color:var(--red);font-size:14px" title="削除">✕</button></div>`;
+              h+=`<div class="t-row"><button class="t-btn no-select ${done?'done':''}" onclick="modTask('${t.id}','add')"><div class="t-chk">${chk}</div><div class="t-body"><div class="t-stars">${pi} ${'★'.repeat(t.stars)}</div><div class="t-name">${t.name}${t.sav?` (¥${t.sav})`:''}</div><div class="t-rew">${done?'+'+rew.xp*cnt+' XP':rs}</div></div></button>${cnt>0?`<button class="minus-btn no-select" onclick="modTask('${t.id}','remove')">−</button>`:''}<button class="minus-btn no-select" onclick="editTask('${t.id}')" style="font-size:14px" title="編集">✏️</button><button class="minus-btn no-select" onclick="addChildTask('${t.id}')" style="font-size:14px" title="子タスク追加">➕</button><button class="minus-btn no-select" onclick="if(confirm(L()?'Delete?':'削除？'))rmTask('${t.id}')" style="color:var(--red);font-size:14px" title="削除">✕</button></div>`;
               if(children.length>0){
                   h+=`<div class="child-wrap">`;
                   children.forEach(c=>{
@@ -1608,7 +1623,7 @@ function renderTasks(){
                       const cr=STAR_REWARDS[c.stars]||STAR_REWARDS[1];
                       const crs=cr.items.slice(0,cr.count).map(i=>ITEMS[i]?.e||'').join('')+(cr.gold?'💰':'');
                       const cp=prioIco[c.priority||'mid'];
-                      h+=`<div class="t-row"><button class="t-btn no-select ${cd?'done':''}" onclick="modTask('${c.id}','add')"><div class="t-chk">${ck}</div><div class="t-body"><div class="t-stars" style="font-size:10px">${cp} ${'★'.repeat(c.stars)}</div><div class="t-name" style="font-size:0.88rem">${c.name}</div><div class="t-rew">${cd?'+'+cr.xp*cc+' XP':crs}</div></div></button>${cc>0?`<button class="minus-btn no-select" onclick="modTask('${c.id}','remove')">−</button>`:''}<button class="minus-btn no-select" onclick="if(confirm('子タスクを削除？'))rmTask('${c.id}')" style="color:var(--red);font-size:14px">✕</button></div>`;
+                      h+=`<div class="t-row"><button class="t-btn no-select ${cd?'done':''}" onclick="modTask('${c.id}','add')"><div class="t-chk">${ck}</div><div class="t-body"><div class="t-stars" style="font-size:10px">${cp} ${'★'.repeat(c.stars)}</div><div class="t-name" style="font-size:0.88rem">${c.name}</div><div class="t-rew">${cd?'+'+cr.xp*cc+' XP':crs}</div></div></button>${cc>0?`<button class="minus-btn no-select" onclick="modTask('${c.id}','remove')">−</button>`:''}<button class="minus-btn no-select" onclick="if(confirm(L()?'Delete subtask?':'子タスクを削除？'))rmTask('${c.id}')" style="color:var(--red);font-size:14px">✕</button></div>`;
                   });
                   h+=`</div>`;
               }
@@ -1617,14 +1632,14 @@ function renderTasks(){
       }
   }
   const existingLabels=[...new Set(rootTasks.map(t=>t.label||'未分類'))];
-  const lblOpts=existingLabels.map(l=>`<option value="${l.replace(/"/g,'&quot;')}">${l}</option>`).join('')+'<option value="__new__">➕ 新規ラベル...</option>';
-  const prioButtons=[['high','🔴 高'],['mid','🟡 中'],['low','🟢 低']].map(([v,l])=>`<button class="prio-btn ${addPrio===v?'on':''}" data-prio="${v}" onclick="setAddPrio('${v}')">${l}</button>`).join('');
-  h+=`<div class="add-task"><div style="font-size:15px;font-weight:900;margin-bottom:10px">➕ タスク追加</div>
-      <div class="add-row"><select id="addLblSel" class="add-input" style="max-width:140px" onchange="onLblSelChange()">${lblOpts}</select><input id="addInp" class="add-input" placeholder="タスク名" onkeydown="if(event.key==='Enter')addTask()"></div>
-      <div id="addLblNewWrap" style="display:none;margin-bottom:8px"><input id="addLblNew" class="add-input" placeholder="新規ラベル名" style="width:100%;box-sizing:border-box"></div>
-      <div class="add-row"><div style="font-size:13px;color:var(--dim);margin-right:6px;font-weight:700">難易度:</div><div class="star-sel no-select">${[1,2,3,4,5].map(s=>`<button class="star-btn ${s<=addStars?'on':''}" onclick="setAddStars(${s})">${s}</button>`).join('')}</div><div id="starDisp" style="font-size:13px;color:var(--gold);margin-left:6px;font-weight:900">${'★'.repeat(addStars)}</div></div>
-      <div class="add-row"><div style="font-size:13px;color:var(--dim);margin-right:6px;font-weight:700">優先度:</div><div class="prio-sel no-select">${prioButtons}</div></div>
-      <div class="add-row"><input id="addSav" class="add-input" placeholder="節約額（任意）" type="number" style="max-width:160px"><button id="addSubmitBtn" class="add-submit no-select" onclick="addTask()">追加する</button></div></div>`;
+  const lblOpts=existingLabels.map(l=>`<option value="${l.replace(/"/g,'&quot;')}">${dLbl(l)}</option>`).join('')+`<option value="__new__">${t('newLabel')}</option>`;
+  const prioButtons=[['high',t('prioHigh')],['mid',t('prioMid')],['low',t('prioLow')]].map(([v,l])=>`<button class="prio-btn ${addPrio===v?'on':''}" data-prio="${v}" onclick="setAddPrio('${v}')">${l}</button>`).join('');
+  h+=`<div class="add-task"><div style="font-size:15px;font-weight:900;margin-bottom:10px">${t('addTask')}</div>
+      <div class="add-row"><select id="addLblSel" class="add-input" style="max-width:140px" onchange="onLblSelChange()">${lblOpts}</select><input id="addInp" class="add-input" placeholder="${t('taskName')}" onkeydown="if(event.key==='Enter')addTask()"></div>
+      <div id="addLblNewWrap" style="display:none;margin-bottom:8px"><input id="addLblNew" class="add-input" placeholder="${t('newLabelName')}" style="width:100%;box-sizing:border-box"></div>
+      <div class="add-row"><div style="font-size:13px;color:var(--dim);margin-right:6px;font-weight:700">${t('difficulty')}</div><div class="star-sel no-select">${[1,2,3,4,5].map(s=>`<button class="star-btn ${s<=addStars?'on':''}" onclick="setAddStars(${s})">${s}</button>`).join('')}</div><div id="starDisp" style="font-size:13px;color:var(--gold);margin-left:6px;font-weight:900">${'★'.repeat(addStars)}</div></div>
+      <div class="add-row"><div style="font-size:13px;color:var(--dim);margin-right:6px;font-weight:700">${t('priority')}</div><div class="prio-sel no-select">${prioButtons}</div></div>
+      <div class="add-row"><input id="addSav" class="add-input" placeholder="${t('savOpt')}" type="number" style="max-width:160px"><button id="addSubmitBtn" class="add-submit no-select" onclick="addTask()">${t('add')}</button></div></div>`;
   p.innerHTML=h;
 }
 
@@ -1637,16 +1652,16 @@ function renderStats(){
     }
     let html = `
     <div class="stat-box">
-        <div class="stat-title">🏆 総合記録</div>
-        <div class="stat-row"><span>累計経験値</span><span class="stat-val" style="color:var(--gold)">${D.xp||0} XP</span></div>
-        <div class="stat-row"><span>最高連続記録</span><span class="stat-val" style="color:var(--red)">🔥 ${D.maxStreak||0} 日</span></div>
-        <div class="stat-row"><span>現在の連続記録</span><span class="stat-val" style="color:var(--red)">🔥 ${D.streak||0} 日</span></div>
+        <div class="stat-title">${t('statsTotal')}</div>
+        <div class="stat-row"><span>${t('totalXp')}</span><span class="stat-val" style="color:var(--gold)">${D.xp||0} XP</span></div>
+        <div class="stat-row"><span>${t('maxStreak')}</span><span class="stat-val" style="color:var(--red)">🔥 ${D.maxStreak||0} ${L()?'days':'日'}</span></div>
+        <div class="stat-row"><span>${t('curStreak')}</span><span class="stat-val" style="color:var(--red)">🔥 ${D.streak||0} ${L()?'days':'日'}</span></div>
     </div>
-    <div class="stat-box"><div class="stat-title">📈 タスク別 実行回数（グラフ）</div>`;
+    <div class="stat-box"><div class="stat-title">${t('statsByTask')}</div>`;
     D.tasks.forEach(t => {
         let cnt = 0; for(let d in D.days) cnt += (D.days[d][t.id]||0);
         let pct = Math.min(cnt * 5, 100); 
-        html += `<div style="font-size:12px;margin-top:8px;color:var(--dim);font-weight:700">${t.label ? `[${t.label}] ` : ''}${t.name} (${cnt}回)</div>
+        html += `<div style="font-size:12px;margin-top:8px;color:var(--dim);font-weight:700">${t.label ? `[${dLbl(t.label)}] ` : ''}${t.name} (${cnt}${L()?' times':'回'})</div>
                  <div class="xp-bar" style="background:var(--bdr)"><div class="xp-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--grn),var(--grn-l));box-shadow:none"></div></div>`;
     });
     html += `</div>`; p.innerHTML = html;
@@ -1654,16 +1669,16 @@ function renderStats(){
 
 function renderCP(){
   const p=document.getElementById('cp');
-  let h=`<div class="cp-title">🏠 仲間たち（${Object.keys(D.creatures).length}/${CREATURES.length}）</div>`;
+  let h=`<div class="cp-title">🏠 ${t('companions')} (${Object.keys(D.creatures).length}/${CREATURES.length})</div>`;
   h+=`<div style="display:flex;gap:6px;margin-bottom:14px" class="no-select">
-        <button class="t-btn" onclick="doGacha('chest')" style="flex:1;justify-content:center;background:linear-gradient(180deg,#fffefa,#f4ede4);border-color:#d0b080;font-weight:900">🗝️ 宝箱</button>
-        <button class="t-btn" onclick="doGacha('summon')" style="flex:1;justify-content:center;background:linear-gradient(180deg,#fffefa,#f0eaf4);border-color:#b0a0d0;font-weight:900">📜 召喚陣</button>
-        <button class="t-btn" onclick="openAlchemy()" style="flex:1;justify-content:center;background:linear-gradient(180deg,#fffefa,#f4f0fa);border-color:#d0b0d0;font-weight:900;color:#603080">🔮 錬金釜</button>
+        <button class="t-btn" onclick="doGacha('chest')" style="flex:1;justify-content:center;background:linear-gradient(180deg,#fffefa,#f4ede4);border-color:#d0b080;font-weight:900">${t('chest')}</button>
+        <button class="t-btn" onclick="doGacha('summon')" style="flex:1;justify-content:center;background:linear-gradient(180deg,#fffefa,#f0eaf4);border-color:#b0a0d0;font-weight:900">${t('summon')}</button>
+        <button class="t-btn" onclick="openAlchemy()" style="flex:1;justify-content:center;background:linear-gradient(180deg,#fffefa,#f4f0fa);border-color:#d0b0d0;font-weight:900;color:#603080">${t('alchemy')}</button>
       </div>`;
   h+=`<div class="cp-grid no-select">`;
   CREATURES.forEach(c=>{
       const owned=!!D.creatures[c.id]; const sel=selC===c.id;
-      h+=`<div class="c-card ${owned?'':'locked'} ${sel?'sel':''}" onclick="showCreaturePopup('${c.id}')"><canvas id="cv_${c.id}" width="56" height="56" style="image-rendering:pixelated;display:block;margin:0 auto"></canvas><div class="c-name">${(owned||!c.hidden)?c.name:'???'}</div><div class="c-info">${owned?'Lv.'+D.creatures[c.id].lv:tierL(c.tier)}</div>${owned?`<div class="c-lvl">Lv.${D.creatures[c.id].lv}</div>`:''}</div>`;
+      h+=`<div class="c-card ${owned?'':'locked'} ${sel?'sel':''}" onclick="showCreaturePopup('${c.id}')"><canvas id="cv_${c.id}" width="56" height="56" style="image-rendering:pixelated;display:block;margin:0 auto"></canvas><div class="c-name">${(owned||!c.hidden)?cN(c):'???'}</div><div class="c-info">${owned?'Lv.'+D.creatures[c.id].lv:tierL(c.tier)}</div>${owned?`<div class="c-lvl">Lv.${D.creatures[c.id].lv}</div>`:''}</div>`;
   });
   h+='</div>';p.innerHTML=h;
   CREATURES.forEach(c=>{
@@ -1678,9 +1693,9 @@ function renderCP(){
   });
 }
 
-function renderLog(){const p=document.getElementById('pLog');if(!D.history.length){p.innerHTML='<div style="text-align:center;padding:24px;color:var(--dimr);font-size:14px;font-weight:700">まだ何もやってない。</div>';return;}let h='';D.history.slice(0,40).forEach(x=>{h+=`<div class="log-item"><div><strong>${x.name}</strong> ${x.items||''}<span class="log-date">${x.date} ${x.time}</span></div><div class="log-xp">+${x.xp}</div></div>`;});p.innerHTML=h;}
+function renderLog(){const p=document.getElementById('pLog');if(!D.history.length){p.innerHTML=`<div style="text-align:center;padding:24px;color:var(--dimr);font-size:14px;font-weight:700">${t('logEmpty')}</div>`;return;}let h='';D.history.slice(0,40).forEach(x=>{h+=`<div class="log-item"><div><strong>${x.name}</strong> ${x.items||''}<span class="log-date">${x.date} ${x.time}</span></div><div class="log-xp">+${x.xp}</div></div>`;});p.innerHTML=h;}
 
-function tierL(t){return['','★','★★','★★★','★★★★','伝説'][t]||''}
+function tierL(t){return['','★','★★','★★★','★★★★',L()?'Legend':'伝説'][t]||''}
 function showXpAnim(gained, oldXp, newXp) {
   if(gained<=0) return;
   const oldRank=getT(oldXp), newRank=getT(newXp);
@@ -1720,7 +1735,7 @@ function showXpAnim(gained, oldXp, newXp) {
     document.querySelectorAll('.xp-rankup').forEach(e=>e.remove());
     const banner=document.createElement('div');
     banner.className='xp-rankup';
-    banner.innerHTML=`🎉 ランクアップ！<br><span style="font-size:15px;opacity:0.95">${newRank.name}</span>`;
+    banner.innerHTML=L()?`🎉 Rank Up!<br><span style="font-size:15px;opacity:0.95">${tN(newRank)}</span>`:`🎉 ランクアップ！<br><span style="font-size:15px;opacity:0.95">${newRank.name}</span>`;
     document.body.appendChild(banner);
     setTimeout(()=>banner.remove(), 3200);
   }
@@ -1728,44 +1743,59 @@ function showXpAnim(gained, oldXp, newXp) {
 
 function setAddPrio(p){addPrio=p;document.querySelectorAll('.prio-btn').forEach(b=>b.classList.toggle('on',b.dataset.prio===p));}
 function onLblSelChange(){const s=document.getElementById('addLblSel');const w=document.getElementById('addLblNewWrap');if(w)w.style.display=s&&s.value==='__new__'?'':'none';}
-function addChildTask(parentId){const parent=D.tasks.find(t=>t.id===parentId);if(!parent)return;const m=document.getElementById('mod');window._childStars=parent.stars;m.innerHTML=`<h2 style="color:var(--grn);margin-bottom:8px">➕ 子タスク追加</h2><p style="font-size:13px;color:var(--dim);margin-bottom:12px;font-weight:700">「${parent.name}」のサブタスク</p><input id="childName" class="add-input" style="width:100%;margin-bottom:10px" placeholder="子タスク名"><div style="margin-bottom:14px"><div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px">難易度</div><div class="star-sel no-select" id="childStarSel">${[1,2,3,4,5].map(s=>`<button class="star-btn ${s<=parent.stars?'on':''}" onclick="setChildStars(${s})">${s}</button>`).join('')}</div></div><div style="display:flex;gap:10px;justify-content:center"><button class="modal-close" onclick="saveChildTask('${parentId}')">追加する</button><button class="modal-close" onclick="closeMod()" style="background:var(--bdr);color:var(--dim);box-shadow:none">キャンセル</button></div>`;document.getElementById('modOv').classList.add('show');}
+function addChildTask(parentId){const parent=D.tasks.find(t=>t.id===parentId);if(!parent)return;const m=document.getElementById('mod');window._childStars=parent.stars;m.innerHTML=`<h2 style="color:var(--grn);margin-bottom:8px">${t('childAddTitle')}</h2><p style="font-size:13px;color:var(--dim);margin-bottom:12px;font-weight:700">${L() ? 'Subtask of &quot;' + parent.name + '&quot;' : '「' + parent.name + '」のサブタスク'}</p><input id="childName" class="add-input" style="width:100%;margin-bottom:10px" placeholder="${t('childNamePh')}"><div style="margin-bottom:14px"><div style="font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px">${t('difficulty').replace(':','')}</div><div class="star-sel no-select" id="childStarSel">${[1,2,3,4,5].map(s=>`<button class="star-btn ${s<=parent.stars?'on':''}" onclick="setChildStars(${s})">${s}</button>`).join('')}</div></div><div style="display:flex;gap:10px;justify-content:center"><button class="modal-close" onclick="saveChildTask('${parentId}')">${t('add')}</button><button class="modal-close" onclick="closeMod()" style="background:var(--bdr);color:var(--dim);box-shadow:none">キャンセル</button></div>`;document.getElementById('modOv').classList.add('show');}
 function setChildStars(s){window._childStars=s;document.querySelectorAll('#childStarSel .star-btn').forEach((b,i)=>b.classList.toggle('on',i<s));}
-function saveChildTask(parentId){const name=document.getElementById('childName').value.trim();if(!name){toast('子タスク名を入力してね');return;}const parent=D.tasks.find(t=>t.id===parentId);if(!parent)return;D.tasks.push({id:'t_'+Date.now(),name,label:parent.label||'未分類',stars:window._childStars||parent.stars,sav:0,priority:parent.priority||'mid',parentId});save();closeMod();render();toast('子タスクを追加したぜ！');}
+function saveChildTask(parentId){const name=document.getElementById('childName').value.trim();if(!name){toast(t('childNameReq'));return;}const parent=D.tasks.find(t=>t.id===parentId);if(!parent)return;D.tasks.push({id:'t_'+Date.now(),name,label:parent.label||'未分類',stars:window._childStars||parent.stars,sav:0,priority:parent.priority||'mid',parentId});save();closeMod();render();toast(t('childAdded'));}
 function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
-function showCombo(count,bonus){const labels=['','','2コンボ！','3コンボ！','MAXコンボ！'];const lbl=count>=4?'MAXコンボ！':labels[count];const e=document.getElementById('comboFx');e.textContent='🔥 '+lbl+' +'+bonus+' XP';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+function showCombo(count,bonus){const labels=L()?['','','2 Combo!','3 Combo!','MAX Combo!']:['','','2コンボ！','3コンボ！','MAXコンボ！'];const lbl=count>=4?(L()?'MAX Combo!':'MAXコンボ！'):labels[count];const e=document.getElementById('comboFx');e.textContent='🔥 '+lbl+' +'+bonus+' XP';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
 function sparkle(){const sc=document.getElementById('scene');['✨','⭐','💫','🌟'].forEach((em,i)=>{const s=document.createElement('div');s.className='sparkle-fx';s.textContent=em;s.style.left=(20+Math.random()*60)+'%';s.style.bottom=(60+Math.random()*60)+'px';s.style.animationDelay=(i*.15)+'s';sc.appendChild(s);setTimeout(()=>s.remove(),1500)})}
-function showUnlock(c){const m=document.getElementById('mod');m.innerHTML=`<div><canvas id="cvUnlock" width="144" height="144" style="image-rendering:pixelated;display:block;margin:0 auto"></canvas></div><h2>${c.name}が仲間になった！</h2><p>${c.desc}</p><button class="modal-close" onclick="closeMod()">やったぜ！</button>`;document.getElementById('modOv').classList.add('show');const cv=document.getElementById('cvUnlock');if(cv)drawPx(cv,c,144,1);sparkle();sparkle();}
+function showUnlock(c){const m=document.getElementById('mod');m.innerHTML=`<div><canvas id="cvUnlock" width="144" height="144" style="image-rendering:pixelated;display:block;margin:0 auto"></canvas></div><h2>${L() ? cN(c)+' joined your party!' : c.name+'が仲間になった！'}</h2><p>${cD(c)}</p><button class="modal-close" onclick="closeMod()">${t('awesome')}</button>`;document.getElementById('modOv').classList.add('show');const cv=document.getElementById('cvUnlock');if(cv)drawPx(cv,c,144,1);sparkle();sparkle();}
 function closeMod(){document.getElementById('modOv').classList.remove('show');const m=document.getElementById('mod');m.dataset.cid='';m.style.maxWidth='';}
 
 function showP4Editor(){
     const m=document.getElementById('mod'); const tips=D.customTips||[];
     let h=`<div class="tips-editor">
-        <h2 style="font-size:18px;margin-bottom:12px">👑 アイデンティティ＆目標</h2>
+        <h2 style="font-size:18px;margin-bottom:12px">${t('idEditorTitle')}</h2>
         <div style="margin-bottom:14px">
-            <div style="font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:700">コアアイデンティティ（どういう人間か）</div>
+            <div style="font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:700">${t('idField')}</div>
             <input id="inId" value="${D.identity||'UNCHAINED'}" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--bdr);font-family:inherit;font-size:15px;font-weight:900">
         </div>
         <div style="margin-bottom:18px;border-bottom:1px solid var(--bdr);padding-bottom:18px">
-            <div style="font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:700">今月の目標（何を達成するか）</div>
+            <div style="font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:700">${t('goalField')}</div>
             <input id="inGoal" value="${D.monthlyGoal||''}" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--bdr);font-family:inherit;font-size:14px;font-weight:700">
         </div>
-        <h2 style="font-size:18px;margin-bottom:12px">✏️ カスタム格言</h2>
-        <p style="font-size:12px;color:var(--dim);margin-bottom:12px;font-weight:700">ローテーション表示。</p>`;
-    for(let i=0;i<tips.length;i++)h+=`<div class="te-item" style="display:flex;gap:8px;margin-bottom:8px"><input id="tip_${i}" value="${tips[i].replace(/"/g,'&quot;')}" placeholder="格言を入力" style="flex:1;padding:8px;border-radius:6px;border:1px solid var(--bdr);font-family:inherit;font-size:13px"><button class="te-del" onclick="delCustomTip(${i})" style="padding:6px 10px;border-radius:6px;border:1px solid var(--bdr);background:var(--card);cursor:pointer;font-weight:700">✕</button></div>`;
-    if(tips.length<5)h+=`<button class="te-add" onclick="saveP4Data();addCustomTip()" style="width:100%;padding:10px;border-radius:6px;border:1px dashed var(--dim);background:none;color:var(--dim);cursor:pointer;margin-top:10px;font-weight:900">＋ 格言を追加</button>`;
-    h+=`<div style="margin-top:20px;display:flex;gap:10px;justify-content:center"><button class="modal-close" onclick="saveP4Data();closeMod();render();toast('設定を保存した！');">保存</button><button class="modal-close" onclick="closeMod()" style="background:var(--bdr);color:var(--dim);box-shadow:none">キャンセル</button></div></div>`;
+        <h2 style="font-size:18px;margin-bottom:12px">${t('tipsTitle')}</h2>
+        <p style="font-size:12px;color:var(--dim);margin-bottom:12px;font-weight:700">${t('tipsDesc')}</p>`;
+    for(let i=0;i<tips.length;i++)h+=`<div class="te-item" style="display:flex;gap:8px;margin-bottom:8px"><input id="tip_${i}" value="${tips[i].replace(/"/g,'&quot;')}" placeholder="${t('tipPh')}" style="flex:1;padding:8px;border-radius:6px;border:1px solid var(--bdr);font-family:inherit;font-size:13px"><button class="te-del" onclick="delCustomTip(${i})" style="padding:6px 10px;border-radius:6px;border:1px solid var(--bdr);background:var(--card);cursor:pointer;font-weight:700">✕</button></div>`;
+    if(tips.length<5)h+=`<button class="te-add" onclick="saveP4Data();addCustomTip()" style="width:100%;padding:10px;border-radius:6px;border:1px dashed var(--dim);background:none;color:var(--dim);cursor:pointer;margin-top:10px;font-weight:900">${t('addTip')}</button>`;
+    h+=`<div style="margin-top:20px;display:flex;gap:10px;justify-content:center"><button class="modal-close" onclick="saveP4Data();closeMod();render();toast(t('settingsSaved'));">${t('saveSettings')}</button><button class="modal-close" onclick="closeMod()" style="background:var(--bdr);color:var(--dim);box-shadow:none">${t('cancel')}</button></div></div>`;
     m.innerHTML=h;document.getElementById('modOv').classList.add('show');
 }
 function saveP4Data(){ D.identity = document.getElementById('inId') ? document.getElementById('inId').value.trim() : 'UNCHAINED'; D.monthlyGoal = document.getElementById('inGoal') ? document.getElementById('inGoal').value.trim() : '未設定'; const tips=[]; for(let i=0;i<(D.customTips||[]).length;i++){const inp=document.getElementById('tip_'+i);if(inp&&inp.value.trim())tips.push(inp.value.trim());} D.customTips=tips;save(); }
 function addCustomTip(){if(!D.customTips)D.customTips=[];if(D.customTips.length>=5)return;D.customTips.push('');save();showP4Editor();}
 function delCustomTip(i){saveP4Data();D.customTips.splice(i,1);save();showP4Editor();}
 
-function resetDay(){if(!confirm(fmtDate(selDate)+'をリセット？'))return;delete D.days[selDate];D.history=D.history.filter(h=>h.date!==selDate);save();render()}
+function resetDay(){if(!confirm(fmtDate(selDate)+(L()?' — reset this day?':'をリセット？')))return;delete D.days[selDate];D.history=D.history.filter(h=>h.date!==selDate);save();render()}
 function resetAll(){D=init();save();selC=null;wanderPos={};placeCreatures();render()}
-function expD(){const b=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`unchained_farm_${tod()}.json`;a.click()}
-function impD(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{D=JSON.parse(ev.target.result);fixD();save();placeCreatures();renderScene();render();toast('復元完了！');}catch{alert('読めなかった')}};r.readAsText(f);e.target.value=''}
-function showPasteImport(){const m=document.getElementById('mod');m.innerHTML=`<h2>📋 テキストから復元</h2><p>JSONをペースト</p><textarea id="pasteArea" style="width:100%;height:140px;font-size:12px;font-family:monospace;border:1px solid var(--bdr);border-radius:8px;padding:8px;resize:vertical"></textarea><br><button class="modal-close" onclick="doPasteImport()" style="margin-top:14px">復元する</button>`;document.getElementById('modOv').classList.add('show');}
-function doPasteImport(){const txt=document.getElementById('pasteArea').value.trim();try{D=JSON.parse(txt);fixD();save();closeMod();placeCreatures();renderScene();render();toast('復元完了！');}catch{alert('JSONの形式が正しくない')}}
+function expD(){
+  const payload = {app:'unchained-farm', format:2, exportedAt:new Date().toISOString(), data:D, aux:{lastFeed:localStorage.getItem('uf-last-feed'), weeklyShown:localStorage.getItem('uf-weekly-shown')}};
+  const b = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `habit_x_n_${tod()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function applyImport(parsed){
+  let newD = null, aux = null;
+  if(parsed && typeof parsed === 'object' && parsed.app === 'unchained-farm' && parsed.data && typeof parsed.data === 'object'){ newD = parsed.data; aux = parsed.aux || null; }
+  else if(parsed && typeof parsed === 'object' && ('tasks' in parsed || 'xp' in parsed || 'days' in parsed)){ newD = parsed; } // 旧形式（D単体JSON）
+  if(!newD) return false;
+  D = newD; fixD(); save();
+  if(aux){ if(aux.lastFeed) localStorage.setItem('uf-last-feed', aux.lastFeed); if(aux.weeklyShown) localStorage.setItem('uf-weekly-shown', aux.weeklyShown); }
+  selC = null; wanderPos = {}; placeCreatures(); renderScene(); render();
+  return true;
+}
+function impD(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const parsed=JSON.parse(ev.target.result);if(!confirm(t('impConfirm')))return;if(applyImport(parsed)){toast(t('impDone'));}else{alert(t('impBad'));}}catch{alert(t('impBad'))}};r.readAsText(f);e.target.value=''}
+function showPasteImport(){const m=document.getElementById('mod');m.innerHTML=`<h2>${t('pasteTitle')}</h2><p>${t('pasteDesc')}</p><textarea id="pasteArea" style="width:100%;height:140px;font-size:12px;font-family:monospace;border:1px solid var(--bdr);border-radius:8px;padding:8px;resize:vertical"></textarea><br><button class="modal-close" onclick="doPasteImport()" style="margin-top:14px">${t('pasteBtn')}</button>`;document.getElementById('modOv').classList.add('show');}
+function doPasteImport(){const txt=document.getElementById('pasteArea').value.trim();try{const parsed=JSON.parse(txt);if(!confirm(t('impConfirm')))return;if(applyImport(parsed)){closeMod();toast(t('impDone'));}else{alert(t('impBad'));}}catch{alert(t('impBad'))}}
 
 function setAddStars(s) {
     addStars = s;
@@ -1809,17 +1839,118 @@ setTimeout(checkWeeklyReview, 2000);
 setTimeout(updateEmotions, 3000);
 
 setTimeout(initSwipe, 100);
+applyStaticTexts();
 
-const BGM_LIST = ['bgm1.mp3', 'bgm2.mp3', 'bgm3.mp3', 'bgm4.mp3', 'bgm5.mp3'];
+const BGM_LIST = ['snd/trk-c63582149fcc.dat', 'snd/trk-6591e9b47395.dat', 'snd/trk-0d14a6540085.dat', 'snd/trk-cd9746ad5786.dat', 'snd/trk-79be252c2a6d.dat'];
+// BGMはライセンス対策としてXOR変換した .dat で配信し、再生時にメモリ上でのみ復元する（難読化であり完全な保護ではない）
+const BGM_KEY = [85,78,67,72,65,73,78,69,68,45,70,65,82,77,45,66,71,77,45,118,49];
+const _bgmUrlCache = {};
+async function bgmObjectUrl(idx){
+    if(_bgmUrlCache[idx]) return _bgmUrlCache[idx];
+    const res = await fetch(BGM_LIST[idx]);
+    if(!res.ok) throw new Error('bgm fetch failed: ' + res.status);
+    const buf = new Uint8Array(await res.arrayBuffer());
+    for(let i = 0; i < buf.length; i++) buf[i] ^= BGM_KEY[i % BGM_KEY.length];
+    const url = URL.createObjectURL(new Blob([buf], {type: 'audio/mpeg'}));
+    _bgmUrlCache[idx] = url;
+    return url;
+}
+async function playBgm(idx){
+    const bgmAudio = document.getElementById('bgmAudio');
+    try {
+        const url = await bgmObjectUrl(idx);
+        if(!isBgmPlaying) return; // 読み込み中にOFFされた場合は再生しない
+        bgmAudio.loop = true; bgmAudio.volume = 0.15;
+        if(bgmAudio.src !== url) bgmAudio.src = url;
+        await bgmAudio.play();
+    } catch(e) { console.warn('BGM load failed:', e); }
+}
 let curBgmIdx = 0; let isBgmPlaying = false;
 function toggleBGM() {
     const bgmAudio = document.getElementById('bgmAudio'); const btn = document.getElementById('bgmBtn');
     bgmAudio.volume = 0.15; curBgmIdx = curStage % BGM_LIST.length; 
     if (!bgmAudio.hasAttribute('data-init')) { bgmAudio.loop = true; bgmAudio.setAttribute('data-init', 'true'); }
     if (isBgmPlaying) { bgmAudio.pause(); btn.textContent = '🔈'; } 
-    else { if(!bgmAudio.src || bgmAudio.src === window.location.href) { bgmAudio.src = BGM_LIST[curBgmIdx]; } bgmAudio.play(); btn.textContent = '🔊'; }
+    else { playBgm(curBgmIdx); btn.textContent = '🔊'; }
     isBgmPlaying = !isBgmPlaying;
 }
+
+
+// ===== 販売版ライセンス認証（Gumroad） =====
+// ★設定はここ1か所に集約。商品を作成したら productId / productUrl を差し替える。
+// ★ブラウザからの直接検証がCORSで弾かれる場合は、verifyUrl を Cloudflare Workers 等の中継URLに差し替える。
+const LICENSE_CONFIG = {
+  productId: 'e6LkckYB-xRRz5FDwqx2Pg==',
+  verifyUrl: 'https://api.gumroad.com/v2/licenses/verify',
+  productUrl: 'https://shiryu6.gumroad.com/l/habit-x-n'
+};
+const LICENSE_LS_KEY = 'uf-license';
+// 旧テスト版のバイパス保存キー（本番では認証に使わず、残っていれば掃除するだけ）。
+const LICENSE_BYPASS_LS_KEY = 'uf-license-bypass';
+function loadLicenseRec(){ try { return JSON.parse(localStorage.getItem(LICENSE_LS_KEY)); } catch { return null; } }
+function hasValidLicense(){ const r = loadLicenseRec(); return !!(r && r.status === 'valid' && r.key); }
+function isLicensed(){ return hasValidLicense(); }
+async function verifyLicenseKey(key){
+  const body = new URLSearchParams({ product_id: LICENSE_CONFIG.productId, license_key: key, increment_uses_count: 'false' });
+  const res = await fetch(LICENSE_CONFIG.verifyUrl, { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body });
+  const data = await res.json().catch(() => null);
+  if(!data) return { ok: false, reason: 'bad-response' };
+  if(data.success && data.purchase && (data.purchase.refunded || data.purchase.chargebacked || data.purchase.disputed)) return { ok: false, reason: 'refunded' };
+  return { ok: !!data.success, reason: data.success ? 'ok' : 'invalid' };
+}
+function showLicenseGate(){
+  const g = document.getElementById('licenseGate'); if(!g) return;
+  document.getElementById('licTitle').textContent = t('licTitle');
+  document.getElementById('licDesc').textContent = t('licDesc');
+  document.getElementById('licInput').placeholder = t('licPlaceholder');
+  document.getElementById('licBtnGo').textContent = t('licBtn');
+  const buy = document.getElementById('licBuy');
+  buy.textContent = t('licBuy');
+  if(LICENSE_CONFIG.productUrl){ buy.href = LICENSE_CONFIG.productUrl; buy.style.display = ''; }
+  g.style.display = 'flex';
+}
+function hideLicenseGate(){ const g = document.getElementById('licenseGate'); if(g) g.style.display = 'none'; }
+async function submitLicense(){
+  const inp = document.getElementById('licInput');
+  const msg = document.getElementById('licMsg');
+  const btn = document.getElementById('licBtnGo');
+  const key = (inp.value || '').trim();
+  if(!key){ msg.textContent = t('licInvalid'); return; }
+  btn.disabled = true; msg.style.color = 'var(--dim)'; msg.textContent = t('licChecking');
+  try {
+    const r = await verifyLicenseKey(key);
+    if(r.ok){
+      localStorage.setItem(LICENSE_LS_KEY, JSON.stringify({ key, status: 'valid', verifiedAt: new Date().toISOString() }));
+      try { localStorage.removeItem(LICENSE_BYPASS_LS_KEY); } catch {} // 旧テスト版のバイパス保存が残っていれば破棄する
+      msg.style.color = 'var(--grn)'; msg.textContent = t('licOk');
+      setTimeout(hideLicenseGate, 600);
+      toast(t('licOk'));
+    } else {
+      msg.style.color = 'var(--red)';
+      msg.textContent = r.reason === 'refunded' ? t('licRefunded') : t('licInvalid');
+    }
+  } catch(e) {
+    // 通信失敗（オフライン / CORS等）では締め出さず、再試行を促す
+    msg.style.color = 'var(--red)'; msg.textContent = t('licNetErr');
+  } finally { btn.disabled = false; }
+}
+function initLicenseGate(){
+  let resetRequested = false;
+  try { resetRequested = new URLSearchParams(location.search).has('resetlicense'); } catch {}
+  if(resetRequested){ try { localStorage.removeItem(LICENSE_LS_KEY); localStorage.removeItem(LICENSE_BYPASS_LS_KEY); } catch {} }
+  if(isLicensed()){
+    hideLicenseGate();
+    // ソフト再検証: APIが明示的に「無効」と返した場合のみ締め出す。通信失敗時は最後の成功状態を保持する
+    const rec = loadLicenseRec();
+    if(rec && rec.key){
+      verifyLicenseKey(rec.key).then(r => { if(!r.ok && r.reason === 'invalid'){ localStorage.removeItem(LICENSE_LS_KEY); showLicenseGate(); } }).catch(() => {});
+    }
+    return;
+  }
+  showLicenseGate();
+}
+
+initLicenseGate();
 
 // Service Worker 登録
 if ('serviceWorker' in navigator) {
@@ -1859,8 +1990,8 @@ if ('serviceWorker' in navigator) {
       // 通知発火時点で今日開いていたらスキップ
       if (localStorage.getItem(NOTIF_KEY) === todayStr()) return;
       if (Notification.permission === 'granted') {
-        new Notification('🐉 Dragon Habit', {
-          body: '今日のタスク、まだ記録してないぞ！',
+        new Notification('🐉 Habit × N', {
+          body: (typeof t === 'function') ? t('notifBody') : '今日のタスク、まだ記録してないぞ！',
           icon: './icon-192.png'
         });
       }
